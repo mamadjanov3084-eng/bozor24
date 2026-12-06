@@ -467,12 +467,7 @@ let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.style.disp
 let sheetCb=null;
 function openSheet(html){ $('sheetIn').innerHTML='<div class="handle"></div>'+html; $('sheetBg').style.display='block'; $('sheet').style.display='block'; }
 function closeSheet(){ $('sheetBg').style.display='none'; $('sheet').style.display='none'; }
-let locSkipped=false;
-function askLoc(cb){
-  if (loc || locSkipped) { cb && cb(); return; }
-  sheetCb = cb;
-  openSheet(`<div class="circle" style="width:88px;height:88px;border-radius:44px">${ph('pinD','var(--acc)',46)}</div><h2 style="margin:16px 0 6px;text-align:center;font-size:22px">${esc(T.loc_q)}</h2><p class="muted" style="margin:0;text-align:center;font-size:16px">${esc(T.loc_text)}</p><div class="btns"><button class="big" id="locYes">${ph('pin','#fff',22)}${esc(T.loc_yes)}</button><button class="link" id="locLater">${esc(T.later)}</button></div>`);
-}
+function askLoc(cb){ if (loc) { cb && cb(); return; } getGeo(cb, false); }
 function cityPicker(){ openSheet(`<h2 style="margin-top:14px">${esc(T.choose_city)}</h2><div class="list">${CITIES.map((c,i)=>`<button class="li${loc&&loc.label===c[0]?' on':''}" data-city="${i}">${esc(tx(c[0]))}</button>`).join('')}</div>`); }
 function setLoc(l){ loc=l; store.set('loc',loc); closeSheet(); renderAll(); }
 function nearestCity(lat,lng){ let best=CITIES[0],bd=1e9; for(const c of CITIES){const d=(c[1]-lat)**2+(c[2]-lng)**2; if(d<bd){bd=d;best=c}} return best[0]; }
