@@ -118,6 +118,8 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div id="homeBody"></div>
 </section>
 
+<section class="view" id="v-cat"><div id="catHead"></div><div id="catRes"></div></section>
+
 <section class="view" id="v-allcats">
 <div class="top"><h1 data-t="all_cats"></h1></div>
 <div id="allCats" class="pad"></div>
@@ -187,7 +189,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v6</div>
+<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v7</div>
 
 <script>
 {
@@ -339,7 +341,7 @@ function places(){ const b=base(); return PLACES.map(p=>Object.assign({},p,{lat:
 let mine = store.get('mine', []);
 let cart = {}; let cartPlace = null; let orderMode = 'pickup';
 
-let state = {tab:'market', cat:'all', sub:'all', sort:'near', q:'', mineTab:'active', ptype:'all', openOnly:false, psort:'near'};
+let state = {tab:'market', cat:'all', sub:'all', sort:'near', q:'', cq:'', mineTab:'active', ptype:'all', openOnly:false, psort:'near', catMode:'market'};
 let stack = ['home'];
 
 /* ---------- Yordamchilar ---------- */
@@ -383,24 +385,44 @@ function renderHome(){
   $('q').placeholder = state.tab==='food' ? T.search_food_ph : T.search_ph;
   $('sayHint').textContent = state.tab==='food' ? T.say_hint_food : T.say_hint;
   if (state.tab==='market') {
-    let h = `<div class="cats">${HOMECATS.map(c=>`<button class="cat${state.cat===c?' sel':''}" data-cat="${c}"><span class="cico" style="background:${CAT[c].bg}">${ico(c)}</span><span>${esc(catName(c))}</span></button>`).join('')}<button class="cat${state.cat!=='all'&&!HOMECATS.includes(state.cat)?' sel':''}" data-allcats="1"><span class="cico" style="background:var(--soft)">${ph('all','#55605A',28)}</span><span>${esc(T.all)}</span></button></div>`;
-    if (state.cat!=='all') {
-      const subs = CAT[state.cat].subs;
-      h += `<div class="subs"><button class="chip" data-cat="all" aria-label="x">${ph('x','currentColor',14)}</button><button class="chip on" data-cat="${state.cat}" style="background:var(--acc-bg);color:var(--acc-ink);border-color:var(--acc-bg)">${esc(catName(state.cat))}</button>${subs.length?`<button class="chip${state.sub==='all'?' on':''}" data-sub="all">${esc(T.all)}</button>`+subs.map(s=>`<button class="chip${state.sub===s.id?' on':''}" data-sub="${s.id}">${esc(nm(s.n))}</button>`).join(''):''}</div>`;
-    }
-    const r = listFor(state.q,state.cat,state.sub,state.sort);
-    h += `<div class="sec"><h2>${esc(state.sort==='near'&&loc ? T.near_you : (state.cat!=='all'?catName(state.cat):T.all_items))}</h2><div class="chips">${['near','cheap','newest'].map(s=>`<button class="chip${state.sort===s?' on':''}" data-sort="${s}">${esc(T[s])}</button>`).join('')}</div></div>`;
+    let h = `<div class="cats">${HOMECATS.map(c=>`<button class="cat" data-cat="${c}"><span class="cico" style="background:${CAT[c].bg}">${ico(c)}</span><span>${esc(catName(c))}</span></button>`).join('')}<button class="cat" data-allcats="1"><span class="cico" style="background:var(--soft)">${ph('all','#55605A',28)}</span><span>${esc(T.all)}</span></button></div>`;
+    const r = listFor(state.q,'all','all',state.sort);
+    h += `<div class="sec"><h2>${esc(state.sort==='near'&&loc ? T.near_you : T.all_items)}</h2><div class="chips">${['near','cheap','newest'].map(s=>`<button class="chip${state.sort===s?' on':''}" data-sort="${s}">${esc(T[s])}</button>`).join('')}</div></div>`;
     h += `<div class="grid">${r.length ? r.map(cardHTML).join('') : `<div class="empty" style="grid-column:1/-1">${esc(T.nothing)}</div>`}</div>`;
     h += `<p class="banner">${esc(T.sample_note)}</p>`;
     $('homeBody').innerHTML = h;
   } else {
-    let h = `<div class="cats c3">${PTYPES.map(p=>`<button class="cat${state.ptype===p[0]?' sel':''}" data-ptype="${p[0]}" style="${state.ptype===p[0]?'border-color:var(--food);background:var(--food-bg)':''}"><span class="cico" style="background:var(--food-bg)">${ph(p[1],'var(--food)',28)}</span><span>${esc(nm(PT[p[0]].n))}</span></button>`).join('')}</div>`;
+    let h = `<div class="cats c3">${PTYPES.map(p=>`<button class="cat" data-ptype="${p[0]}"><span class="cico" style="background:var(--food-bg)">${ph(p[1],'var(--food)',28)}</span><span>${esc(nm(PT[p[0]].n))}</span></button>`).join('')}</div>`;
     h += `<div class="sec"><h2>${esc(T.near_food)}</h2><div class="chips"><button class="chip${state.openOnly?' on':''}" data-open="1">${ph('clock',state.openOnly?'#fff':'currentColor',14)} ${esc(T.open_now)}</button><button class="chip${state.psort==='near'?' on':''}" data-psort="near">${esc(T.near)}</button><button class="chip${state.psort==='rating'?' on':''}" data-psort="rating">${esc(T.rating)}</button></div></div>`;
-    const r = placesFor(state.q,state.ptype,state.openOnly,state.psort);
+    const r = placesFor(state.q,'all',state.openOnly,state.psort);
     h += `<div class="pad">${r.length ? r.map(placeHTML).join('') : `<div class="empty">${esc(T.nothing)}</div>`}</div><p class="banner">${esc(T.sample_note)}</p>`;
     $('homeBody').innerHTML = h;
   }
 }
+function renderCat(){
+  if (state.catMode==='market') {
+    const c=state.cat, subs=CAT[c].subs;
+    $('catHead').innerHTML = `<div class="top" style="justify-content:flex-start;gap:12px;padding-top:14px"><span class="cico" style="background:${CAT[c].bg};width:52px;height:52px;border-radius:14px">${ico(c,30)}</span><h1>${esc(catName(c))}</h1></div>
+    <div class="pad"><div class="search"><i class="pi" data-ph="search" data-c="var(--muted)" data-s="22"></i><input id="cq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(T.search_ph)}" value="${esc(state.cq)}"></div></div>
+    ${subs.length?`<div class="subs">${[`<button class="chip${state.sub==='all'?' on':''}" data-sub="all">${esc(T.all)}</button>`].concat(subs.map(s=>`<button class="chip${state.sub===s.id?' on':''}" data-sub="${s.id}">${esc(nm(s.n))}</button>`)).join('')}</div>`:''}
+    <div class="sec"><div class="chips">${['near','cheap','newest'].map(s=>`<button class="chip${state.sort===s?' on':''}" data-sort="${s}">${esc(T[s])}</button>`).join('')}</div></div>`;
+  } else {
+    const p=state.ptype;
+    $('catHead').innerHTML = `<div class="top" style="justify-content:flex-start;gap:12px;padding-top:14px"><span class="cico" style="background:var(--food-bg);width:52px;height:52px;border-radius:14px">${ph(PT[p].icon,'var(--food)',30)}</span><h1>${esc(nm(PT[p].n))}</h1></div>
+    <div class="pad"><div class="search"><i class="pi" data-ph="search" data-c="var(--muted)" data-s="22"></i><input id="cq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(T.search_food_ph)}" value="${esc(state.cq)}"></div></div>
+    <div class="sec"><div class="chips"><button class="chip${state.openOnly?' on':''}" data-open="1">${ph('clock',state.openOnly?'#fff':'currentColor',14)} ${esc(T.open_now)}</button><button class="chip${state.psort==='near'?' on':''}" data-psort="near">${esc(T.near)}</button><button class="chip${state.psort==='rating'?' on':''}" data-psort="rating">${esc(T.rating)}</button></div></div>`;
+  }
+  hydrate();
+  const ci=$('cq'); if (ci) ci.addEventListener('input', e=>{ state.cq=e.target.value; renderCatRes(); });
+  renderCatRes();
+}
+function renderCatRes(){
+  if (state.catMode==='market') { const r=listFor(state.cq,state.cat,state.sub,state.sort); $('catRes').innerHTML = `<div class="grid">${r.length ? r.map(cardHTML).join('') : `<div class="empty" style="grid-column:1/-1">${esc(T.nothing)}</div>`}</div><p class="banner">${esc(T.sample_note)}</p>`; }
+  else { const r=placesFor(state.cq,state.ptype,state.openOnly,state.psort); $('catRes').innerHTML = `<div class="pad">${r.length ? r.map(placeHTML).join('') : `<div class="empty">${esc(T.nothing)}</div>`}</div><p class="banner">${esc(T.sample_note)}</p>`; }
+}
+const cur = () => stack[stack.length-1];
+function rerender(){ cur()==='cat' ? renderCat() : renderHome(); }
+function openCat(mode, key){ state.catMode=mode; if(mode==='market'){ state.cat=key; state.sub='all'; } else state.ptype=key; state.cq=''; renderCat(); show('cat',true); }
 function renderAllCats(){
   $('allCats').innerHTML = CATDEF.map(c=>`<button class="place" data-pickcat="${c[0]}" style="margin-bottom:8px"><span class="cico" style="background:${c[2]};width:52px;height:52px;border-radius:14px">${ico(c[0],30)}</span><span style="flex:1"><span style="display:block;font-size:17px;font-weight:600">${esc(catName(c[0]))}</span><span class="meta" style="display:block">${esc(CAT[c[0]].subs.map(s=>nm(s.n)).join(', '))}</span></span>${ph('caret','var(--muted)',18)}</button>`).join('');
 }
@@ -443,15 +465,15 @@ function fillCatSelect(){
 }
 function renderBar(){
   const v = stack[stack.length-1]; const b=$('barIn');
-  $('bar').style.display = (v==='home'&&state.tab==='food') ? 'none' : 'block';
-  if (v==='home'||v==='mine'||v==='allcats') b.innerHTML = `<button class="big" data-go="post">${ph('plus','#fff',24)}${esc(T.sell)}</button>`;
+  $('bar').style.display = ((v==='home'&&state.tab==='food')||(v==='cat'&&state.catMode==='food')) ? 'none' : 'block';
+  if (v==='home'||v==='mine'||v==='allcats'||v==='cat') b.innerHTML = `<button class="big" data-go="post">${ph('plus','#fff',24)}${esc(T.sell)}</button>`;
   else if (v==='post') b.innerHTML = `<button class="big" id="publish">${esc(T.publish)}</button>`;
   else if (v==='item') b.innerHTML = `<button class="big" id="contact">${ph('chat','#fff',24)}${esc(T.write_seller)}</button>`;
   else if (v==='place') { const c=cartInfo(); b.innerHTML = c.n ? `<button class="big food" id="openCart">${ph('cart','#fff',22)}${esc(T.cart)} · ${c.n} ${esc(T.pcs)} · ${esc(fmtN(c.sum)+' '+T.currency)}</button>` : `<button class="big sec2" style="color:var(--food);border-color:var(--food)" data-sampleplace="1">${ph('call','var(--food)',22)}${esc(T.call)}</button>`; }
   else if (v==='done') b.innerHTML = `<button class="big sec2" data-go="post">${esc(T.post_again)}</button><button class="big" data-home="1">${esc(T.to_home)}</button>`;
   else if (v==='voice') b.innerHTML = `<button class="big sec2" id="voiceAgain">${esc(T.again)}</button><button class="big" id="voiceGo">${esc(T.show_all)}</button>`;
 }
-function renderAll(){ renderHome(); renderAllCats(); renderMine(); renderPhotos(); const v=stack[stack.length-1]; if(v==='item') renderItem($('itemBody').dataset.id); if(v==='place') renderPlace($('placeBody').dataset.id); $('pLoc').textContent = loc?tx(loc.label):T.no_loc; renderBar(); }
+function renderAll(){ renderHome(); renderAllCats(); renderMine(); renderPhotos(); const v=stack[stack.length-1]; if(v==='cat') renderCat(); if(v==='item') renderItem($('itemBody').dataset.id); if(v==='place') renderPlace($('placeBody').dataset.id); $('pLoc').textContent = loc?tx(loc.label):T.no_loc; renderBar(); }
 
 function show(v, push){
   if (push) stack.push(v); document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
@@ -554,14 +576,14 @@ document.addEventListener('click', e=>{
   const el = e.target.closest('button'); if(!el) return;
   const ds = el.dataset;
   if (ds.tab){ haptic(); state.tab=ds.tab; state.q=''; $('q').value=''; renderHome(); renderBar(); if(ds.tab==='food') askLoc(renderHome); return; }
-  if (ds.cat){ haptic(); state.cat=ds.cat; state.sub='all'; renderHome(); return; }
-  if (ds.sub){ haptic(); state.sub=ds.sub; renderHome(); return; }
+  if (ds.cat){ haptic(); openCat('market', ds.cat); return; }
+  if (ds.sub){ haptic(); state.sub=ds.sub; renderCat(); return; }
   if (ds.allcats){ haptic(); show('allcats',true); return; }
-  if (ds.pickcat){ haptic(); state.cat=ds.pickcat; state.sub='all'; state.tab='market'; home(); return; }
-  if (ds.sort){ haptic(); state.sort=ds.sort; if(state.sort==='near') askLoc(renderHome); renderHome(); return; }
-  if (ds.ptype){ haptic(); state.ptype = state.ptype===ds.ptype ? 'all' : ds.ptype; renderHome(); return; }
-  if (ds.open){ haptic(); state.openOnly=!state.openOnly; renderHome(); return; }
-  if (ds.psort){ haptic(); state.psort=ds.psort; if(ds.psort==='near') askLoc(renderHome); renderHome(); return; }
+  if (ds.pickcat){ haptic(); openCat('market', ds.pickcat); return; }
+  if (ds.sort){ haptic(); state.sort=ds.sort; if(state.sort==='near') askLoc(rerender); rerender(); return; }
+  if (ds.ptype){ haptic(); openCat('food', ds.ptype); return; }
+  if (ds.open){ haptic(); state.openOnly=!state.openOnly; rerender(); return; }
+  if (ds.psort){ haptic(); state.psort=ds.psort; if(ds.psort==='near') askLoc(rerender); rerender(); return; }
   if (ds.id && el.classList.contains('card')){ haptic(); renderItem(ds.id); show('item',true); return; }
   if (ds.place){ haptic(); renderPlace(ds.place); show('place',true); return; }
   if (ds.inc||ds.dec){ haptic(); const k=ds.inc||ds.dec; cart[k]=Math.max(0,(cart[k]||0)+(ds.inc?1:-1)); renderPlace(cartPlace); renderBar(); if(ds.insheet) openCartSheet(); return; }
@@ -581,7 +603,7 @@ document.addEventListener('click', e=>{
     case 'setBtn': openSheet(`<h2 style="margin-top:14px">${esc(T.lang_title)}</h2><p class="muted" style="text-align:center;margin:6px 0 0">${esc(T.lang_auto)}</p><div class="list">${LNAMES.map(l=>`<button class="li${l[0]===lang?' on':''}" data-lang="${l[0]}"><span>${esc(l[1])}</span>${l[0]===lang?ph('check','var(--acc)',18):''}</button>`).join('')}</div>`); break;
     case 'micBtn': $('voiceState').textContent=T.tap_speak; show('voice',true); runVoice(); break;
     case 'voiceCircle': case 'voiceAgain': runVoice(); break;
-    case 'voiceGo': if(lastVoice){ if(lastVoice.food){ state.tab='food'; state.q=lastVoice.q.split(' ').filter(w=>!/oshxona|ovqat|taom|kafe|restoran|choyxona/.test(w)).join(' '); } else { state.tab='market'; state.q=lastVoice.cat?'':lastVoice.q; state.cat=lastVoice.cat||'all'; state.sub=lastVoice.sub||'all'; state.sort=lastVoice.sort||state.sort; } $('q').value=state.q; } home(); break;
+    case 'voiceGo': if(lastVoice){ if(lastVoice.food){ state.tab='food'; state.q=lastVoice.q.split(' ').filter(w=>!/oshxona|ovqat|taom|kafe|restoran|choyxona/.test(w)).join(' '); } else { state.tab='market'; state.sort=lastVoice.sort||state.sort; if(lastVoice.cat){ state.q=''; $('q').value=''; home(); state.catMode='market'; state.cat=lastVoice.cat; state.sub=lastVoice.sub||'all'; state.cq=''; renderCat(); show('cat',true); break; } state.q=lastVoice.q; } $('q').value=state.q; } home(); break;
     case 'addPh': $('file').click(); break;
     case 'publish': publish(); break;
     case 'locYes': { closeSheet(); const cb=sheetCb; sheetCb=null; getGeo(cb, false); break; }
