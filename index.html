@@ -92,6 +92,14 @@ h2{margin:0;font-size:19px;font-weight:700}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#17201B;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;display:none;width:max-content;max-width:90%;text-align:center}
 .empty{text-align:center;padding:40px 24px;color:var(--muted)}
 .banner{margin:10px 16px 0;font-size:13px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:500}
+.opt.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc-ink);font-weight:700}
+.fl{font-size:15px;font-weight:600;margin-top:14px}
+.minicats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.minicats button{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;text-align:left;line-height:1.2}
+.attrs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.attrs dt{color:var(--muted)}.attrs dd{margin:0;font-weight:600}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-self:stretch;margin-top:14px}
 .pick button{height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .pick button.on{border-color:var(--food);background:var(--food-bg)}
@@ -126,26 +134,23 @@ h2{margin:0;font-size:19px;font-weight:700}
 </section>
 
 <section class="view" id="v-post">
-<div class="top" style="justify-content:flex-start;gap:8px"><h1 data-t="post_title"></h1></div>
-<p class="muted pad" style="margin:0 0 12px;font-size:15px" data-t="post_sub"></p>
+<div class="top" style="justify-content:flex-start;gap:8px"><h1 id="postTitle"></h1></div>
 <div class="box">
-<div class="row" style="gap:10px;margin-bottom:10px"><span class="num">1</span><span class="lbl" data-t="step1"></span></div>
+<label class="lbl" for="pName" id="nameLbl"></label>
+<div class="field" style="margin-top:10px"><input id="pName" autocomplete="off"></div>
+<div class="err" id="errName"></div>
+<div id="catPick"></div>
+</div>
+<div id="attrBox"></div>
+<div class="box" id="photoBox">
+<div class="lbl" style="margin-bottom:10px" data-t="step1"></div>
 <div class="photos" id="photos"></div>
 <input type="file" id="file" accept="image/*" hidden>
 </div>
-<div class="box">
-<div class="row" style="gap:10px;margin-bottom:10px"><span class="num">2</span><label class="lbl" for="pName" data-t="step2"></label></div>
-<div class="field"><input id="pName" autocomplete="off"></div>
-<div class="ai" id="aiBox" style="display:none">
-<span class="row" style="gap:6px;flex:none"><i class="pi" data-ph="check" data-c="var(--acc)" data-s="18"></i><span data-t="category"></span></span>
-<select id="pCat" aria-label="category"></select>
-</div>
-<div class="err" id="errName"></div>
-</div>
-<div class="box">
-<div class="row" style="gap:10px;margin-bottom:10px"><span class="num">3</span><label class="lbl" for="pPrice" data-t="step3"></label></div>
-<div class="field" style="padding-right:14px"><input id="pPrice" inputmode="numeric" autocomplete="off" style="font-weight:600;font-size:20px"><span class="muted" data-t="currency"></span></div>
-<label class="row" style="gap:10px;margin-top:10px;font-size:15px;min-height:36px"><input type="checkbox" id="pNeg" style="width:22px;height:22px;accent-color:var(--acc)"><span data-t="negotiable"></span></label>
+<div class="box" id="priceBox">
+<label class="lbl" for="pPrice" id="priceLbl"></label>
+<div class="field" style="padding-right:14px;margin-top:10px"><input id="pPrice" inputmode="numeric" autocomplete="off" style="font-weight:600;font-size:20px"><span class="muted" data-t="currency"></span></div>
+<label class="row" id="negRow" style="gap:10px;margin-top:10px;font-size:15px;min-height:36px"><input type="checkbox" id="pNeg" style="width:22px;height:22px;accent-color:var(--acc)"><span data-t="negotiable"></span></label>
 <div class="err" id="errPrice"></div>
 </div>
 <div class="row pad" style="gap:10px;font-size:15px;color:var(--muted)"><i class="pi" data-ph="pin" data-c="var(--acc)" data-s="20"></i><span><span data-t="location"></span>: <b id="pLoc"></b></span></div>
@@ -189,7 +194,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v7</div>
+<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v8</div>
 
 <script>
 {
@@ -220,14 +225,76 @@ const CATDEF = [
  ['swap','swap','#EEE6F6','#7A3FB4',"Ayirboshlash",'Обмен','Swap',[]]
 ];
 const CAT = {}; CATDEF.forEach(c=>{ CAT[c[0]]={id:c[0],icon:c[1],bg:c[2],fg:c[3],n:{uz:c[4],ru:c[5],en:c[6]},subs:c[7].map(s=>({id:s[0],n:{uz:s[1],ru:s[2],en:s[3]}}))}; });
+/* Har bir bo'limning o'z maydonlari. o = tanlov tugmalari [uz, ru, en]; u = o'lchov birligi (raqam maydoni) */
+const F = {
+ kind_sheep:{l:['Turi','Вид','Type'],o:[["Qo'y",'Овца','Sheep'],['Echki','Коза','Goat'],["Qo'zi",'Ягнёнок','Lamb'],['Uloq','Козлёнок','Kid goat']]},
+ kind_cattle:{l:['Turi','Вид','Type'],o:[['Sigir','Корова','Cow'],['Buqa','Бык','Bull'],['Buzoq','Телёнок','Calf'],["G'unajin",'Тёлка','Heifer']]},
+ kind_poultry:{l:['Turi','Вид','Type'],o:[['Tovuq','Курица','Chicken'],['Kurka','Индюк','Turkey'],["O'rdak",'Утка','Duck'],["G'oz",'Гусь','Goose']]},
+ kind_pet:{l:['Turi','Вид','Type'],o:[['Mushuk','Кошка','Cat'],['It','Собака','Dog'],['Qush','Птица','Bird'],['Baliq','Рыбка','Fish']]},
+ sex:{l:['Jinsi','Пол','Sex'],o:[['Erkak','Самец','Male'],["Urg'ochi",'Самка','Female']]},
+ age:{l:['Yoshi','Возраст','Age'],u:['yosh','лет','yrs']},
+ weight:{l:['Taxminiy vazni','Примерный вес','Approx. weight'],u:['kg','кг','kg']},
+ count:{l:['Soni','Количество','Quantity'],u:['ta','шт','pcs']},
+ brand_car:{l:['Markasi','Марка','Make'],o:[['Chevrolet','Chevrolet','Chevrolet'],['Kia','Kia','Kia'],['Hyundai','Hyundai','Hyundai'],['BYD','BYD','BYD'],['Toyota','Toyota','Toyota'],['Boshqa','Другая','Other']]},
+ model:{l:['Modeli','Модель','Model'],t:1},
+ year:{l:['Yili','Год','Year'],u:['yil','г.','']},
+ mileage:{l:['Probegi','Пробег','Mileage'],u:['km','км','km']},
+ fuel:{l:["Yoqilg'i",'Топливо','Fuel'],o:[['Benzin','Бензин','Petrol'],['Metan','Метан','Methane'],['Propan','Пропан','Propane'],['Elektr','Электро','Electric'],['Dizel','Дизель','Diesel']]},
+ gear:{l:['Uzatmalar qutisi','Коробка','Gearbox'],o:[['Mexanika','Механика','Manual'],['Avtomat','Автомат','Automatic']]},
+ deal:{l:['Turi','Тип','Deal'],o:[['Sotiladi','Продажа','For sale'],['Ijaraga','Аренда','For rent']]},
+ rooms:{l:['Xonalar','Комнаты','Rooms'],o:[['1','1','1'],['2','2','2'],['3','3','3'],['4','4','4'],['5+','5+','5+']]},
+ area:{l:['Maydoni','Площадь','Area'],u:['m²','м²','m²']},
+ floor:{l:['Qavati','Этаж','Floor'],u:['qavat','этаж','fl.']},
+ sotix:{l:['Maydoni','Площадь','Area'],u:['sotix','соток','sotix']},
+ brand_phone:{l:['Markasi','Марка','Brand'],o:[['Samsung','Samsung','Samsung'],['iPhone','iPhone','iPhone'],['Xiaomi','Xiaomi','Xiaomi'],['Redmi','Redmi','Redmi'],['Honor','Honor','Honor'],['Boshqa','Другая','Other']]},
+ memory:{l:['Xotirasi','Память','Storage'],o:[['64 GB','64 GB','64 GB'],['128 GB','128 GB','128 GB'],['256 GB','256 GB','256 GB'],['512 GB','512 GB','512 GB']]},
+ cond:{l:['Holati','Состояние','Condition'],o:[['Yangi','Новое','New'],['Ishlatilgan','Б/у','Used']]},
+ who:{l:['Kimga','Для кого','For'],o:[['Erkak','Мужское','Men'],['Ayol','Женское','Women'],['Bola','Детское','Kids']]},
+ size:{l:["O'lchami",'Размер','Size'],t:1},
+ qty:{l:['Miqdori','Количество','Amount'],u:['kg','кг','kg']},
+ per:{l:['Narx','Цена','Price is'],o:[['1 kg uchun','За 1 кг','Per kg'],['Hammasi uchun','За всё','For all']]},
+ eggs:{l:['Soni','Количество','Quantity'],u:['dona','шт','pcs']},
+ ptype:{l:['Narx','Оплата','Pricing'],o:[['Soatbay','Почасово','Hourly'],['Kelishilgan','Договорная','Negotiable']]},
+ jobtype:{l:['Ish turi','График','Type'],o:[["To'liq kun",'Полный день','Full-time'],['Yarim kun','Неполный','Part-time'],['Bir martalik','Разовая','One-off']]}
+};
+const FSET = {
+ 'animals/sheep':['kind_sheep','sex','age','count'],'animals/cattle':['kind_cattle','age','weight'],'animals/poultry':['kind_poultry','count'],'animals/pets':['kind_pet','age'],'animals/feed':['qty'],
+ 'transport/cars':['brand_car','model','year','mileage','fuel','gear'],'transport/trucks':['model','year','mileage'],'transport/moto':['model','year'],'transport/*':['cond'],
+ 'realty/sale':['rooms','area','floor'],'realty/rent':['rooms','area','floor'],'realty/land':['sotix'],'realty/commercial':['deal','area'],
+ 'tech/phones':['brand_phone','memory','cond'],'tech/*':['cond'],
+ 'clothes/*':['who','size','cond'],'clothes/shoes':['who','size','cond'],
+ 'food/dairy':['eggs'],'food/*':['qty','per'],
+ 'services/*':['ptype'],'jobs/vacancy':['jobtype'],'jobs/resume':['jobtype'],
+ 'home/*':['cond'],'kids/*':['cond'],'free/*':[],'swap/*':[]
+};
+const fieldsFor = (c,sb) => !c ? [] : (FSET[c+'/'+sb] || FSET[c+'/*'] || ['cond']);
+const LI = () => lang==='ru'?1:lang==='en'?2:0;
+const fLabel = k => tx(F[k].l[LI()]);
+const optLabel = (k,v) => { const o=(F[k].o||[]).find(x=>x[0]===v); return o ? tx(o[LI()]) : v; };
+const attrText = (k,v) => F[k] ? (F[k].u ? v+' '+tx(F[k].u[LI()]) : optLabel(k,v)) : v;
+function attrSummary(a){ if(!a.attrs) return ''; return fieldsFor(a.cat,a.sub).filter(k=>a.attrs[k]).slice(0,2).map(k=>attrText(k,a.attrs[k])).join(', '); }
+function extractAttrs(t){
+  const n=nz(t), r={};
+  const y=n.match(/\b(19[89]\d|20[0-3]\d)\b/); if(y) r.year=y[1];
+  const m=n.match(/(\d+)\s*(ming|тыс|k)\s*(km|км)?/); if(m) r.mileage=String(+m[1]*1000);
+  const rm=n.match(/(\d)\s*(xonali|комн|-?x)/); if(rm) r.rooms=+rm[1]>=5?'5+':rm[1];
+  const kg=n.match(/(\d+[.,]?\d*)\s*(kg|кг)/); if(kg) r.qty=kg[1].replace(',','.');
+  const yo=n.match(/(\d+)\s*(yoshli|yosh|лет|года|год)/); if(yo) r.age=yo[1];
+  const ta=n.match(/(\d+)\s*(ta|dona|шт|голов)\b/); if(ta){ r.count=ta[1]; r.eggs=ta[1]; }
+  for (const [k,f] of Object.entries(F)) if (f.o && !['rooms','memory'].includes(k)) for (const o of f.o) { const w=nz(o[0]).trim(); if (w.length>2 && n.includes(' '+w)) r[k]=o[0]; }
+  if (/cobalt|nexia|spark|damas|matiz|gentra|lacetti|malibu|tracker|onix|captiva|equinox/.test(n)) r.brand_car='Chevrolet';
+  const mod=n.match(/\b(cobalt|nexia|spark|damas|matiz|gentra|lacetti|malibu|tracker|onix|captiva|equinox|k5|sonata|elantra|chazor|song|camry)\b/); if(mod) r.model=mod[1][0].toUpperCase()+mod[1].slice(1);
+  if (/iphone|айфон/.test(n)) r.brand_phone='iPhone';
+  return r;
+}
 const HOMECATS = ['food','animals','tech','transport','realty','home','clothes'];
 const PTYPES = [['canteen','pot',"Oshxonalar",'Столовые','Canteens'],['restaurant','fork',"Restoranlar",'Рестораны','Restaurants'],['fastfood','burger',"Kafe va fast-fud",'Кафе и фастфуд','Cafés & fast food'],['chaykhana','coffee',"Choyxonalar",'Чайханы','Chaykhanas'],['homemade','bowl',"Uy taomlari",'Домашняя еда','Home cooking'],['sweets','cake',"Shirinliklar",'Сладости','Sweets']];
 const PT = {}; PTYPES.forEach(p=>{PT[p[0]]={icon:p[1],n:{uz:p[2],ru:p[3],en:p[4]}}});
 
 /* ---------- Matnlar ---------- */
-const UZ = {tab_market:"Bozor",tab_food:"Ovqatlanish",say_hint:"Yoki gapiring: «yaqinimda arzon yong'oq»",say_hint_food:"Yoki gapiring: «yaqinimda osh qayerda bor»",search_ph:"Nima qidiryapsiz?",search_food_ph:"Qaysi taomni qidiryapsiz?",near_you:"Yaqiningizda",all_items:"Barcha e'lonlar",near:"Yaqin",cheap:"Arzon",newest:"Yangi",rating:"Reyting",open_now:"Hozir ochiq",all:"Hammasi",all_cats:"Barcha bo'limlar",sell:"Sotish",post_title:"E'lon joylash",post_sub:"3 ta oddiy qadam. Qolganini ilova o'zi bajaradi.",step1:"Suratga oling",add_photo:"Surat qo'shish",step2:"Nima sotyapsiz?",name_ph:"Masalan: Yong'oq 2 kg",category:"Toifa:",step3:"Narxi qancha?",negotiable:"Kelishiladi",location:"Joylashuv",publish:"Joylash",currency:"so'm",free_price:"Tekin",need_name:"Nomini yozing",need_price:"Narxini yozing",done_title:"E'loningiz joylandi!",done_text:"Yaqin atrofdagi xaridorlar uni hozir ko'radi.",share_hint:"Tezroq sotish uchun e'loningizni mahalla yoki tuman guruhiga ulashing.",share_group:"Guruhga ulashish",post_again:"Yana e'lon",to_home:"Bosh sahifa",write_seller:"Sotuvchiga yozish",warn:"Oldindan pul o'tkazmang. Mahsulotni ko'rib, keyin to'lang.",my_items:"Mening e'lonlarim",active:"Faol",sold_tab:"Sotilgan",mark_sold:"Sotildi",restore:"Qaytarish",del:"O'chirish",empty_mine:"Hali e'loningiz yo'q",lang_title:"Til va yozuv",lang_auto:"Til Telegram'ingiz bo'yicha tanlandi. Xohlasangiz, o'zgartiring.",loc_q:"Joylashuvni yoqing",loc_text:"Yaqin atrofdagi e'lonlar va oshxonalarni ko'rsatamiz. Aniq manzilingizni hech kim ko'rmaydi.",loc_yes:"Joylashuvni yoqish",loc_city:"Shaharni o'zim tanlayman",later:"Hozir emas",choose_city:"Shaharni tanlang",no_loc:"Joylashuv tanlanmagan",listening:"Tinglayapman…",tap_speak:"Gapirish uchun bosing",understood:"Tushundim:",found:"ta topildi",again:"Qayta gapirish",show_all:"Natijalarga o'tish",voice_na:"Bu qurilmada ovozli qidiruv hali ishlamaydi. Yozib qidiring.",sample:"Namuna",sample_note:"Namuna e'lonlar va oshxonalar faqat sinov uchun.",own_item:"Bu sizning e'loningiz",sample_item:"Bu namuna e'lon, sotuvchi yo'q",nothing:"Hech narsa topilmadi",seller:"Sotuvchi",you:"Siz",loc_fail:"Joylashuvni aniqlab bo'lmadi. E'lonlar masofasiz ko'rsatiladi.",loc_denied:"Joylashuvga ruxsat berilmagan. Telegram sozlamalarida ruxsat bering.",find_loc:"Joylashuvni aniqlash",saved:"Saqlandi",deleted:"O'chirildi",near_food:"Yaqin atrofdagi oshxonalar",open:"Ochiq",closed:"Yopiq",until:"gacha",avg:"o'rtacha",menu:"Menyu",call:"Qo'ng'iroq",write:"Yozish",cart:"Savat",pcs:"ta",total:"Jami",order:"Buyurtma berish",pickup:"Olib ketaman",delivery:"Yetkazib bering",order_title:"Buyurtmangiz",order_sent:"Buyurtma yuborildi!",order_note:"Bu namuna. Haqiqiy buyurtmalar server ulangach ishlaydi.",sample_place:"Bu namuna oshxona. Qo'ng'iroq va yozish keyin ishlaydi.",add:"Qo'shish",ok:"Yaxshi"};
-const RU = {tab_market:"Базар",tab_food:"Где поесть",say_hint:"Или скажите: «дешёвые орехи рядом»",say_hint_food:"Или скажите: «где рядом плов»",search_ph:"Что вы ищете?",search_food_ph:"Какое блюдо ищете?",near_you:"Рядом с вами",all_items:"Все объявления",near:"Рядом",cheap:"Дешевле",newest:"Новые",rating:"Рейтинг",open_now:"Открыто сейчас",all:"Все",all_cats:"Все разделы",sell:"Продать",post_title:"Новое объявление",post_sub:"3 простых шага. Остальное приложение сделает само.",step1:"Сфотографируйте",add_photo:"Добавить фото",step2:"Что продаёте?",name_ph:"Например: Орехи 2 кг",category:"Раздел:",step3:"Сколько стоит?",negotiable:"Договорная",location:"Место",publish:"Опубликовать",currency:"сум",free_price:"Бесплатно",need_name:"Напишите название",need_price:"Укажите цену",done_title:"Объявление опубликовано!",done_text:"Покупатели поблизости уже видят его.",share_hint:"Чтобы продать быстрее, поделитесь объявлением в группе махалли или района.",share_group:"Поделиться в группе",post_again:"Ещё объявление",to_home:"На главную",write_seller:"Написать продавцу",warn:"Не переводите деньги заранее. Сначала посмотрите товар.",my_items:"Мои объявления",active:"Активные",sold_tab:"Проданные",mark_sold:"Продано",restore:"Вернуть",del:"Удалить",empty_mine:"У вас пока нет объявлений",lang_title:"Язык и письмо",lang_auto:"Язык выбран по вашему Telegram. Можно изменить.",loc_q:"Включите геопозицию",loc_text:"Покажем объявления и заведения рядом с вами. Ваш точный адрес никто не увидит.",loc_yes:"Включить геопозицию",loc_city:"Выберу город сам",later:"Не сейчас",choose_city:"Выберите город",no_loc:"Место не выбрано",listening:"Слушаю…",tap_speak:"Нажмите, чтобы говорить",understood:"Понял:",found:"найдено",again:"Сказать снова",show_all:"К результатам",voice_na:"Голосовой поиск на этом устройстве пока не работает. Напишите запрос.",sample:"Пример",sample_note:"Примеры объявлений и заведений — только для теста.",own_item:"Это ваше объявление",sample_item:"Это пример, продавца нет",nothing:"Ничего не найдено",seller:"Продавец",you:"Вы",loc_fail:"Не удалось определить место. Объявления показаны без расстояния.",loc_denied:"Доступ к геопозиции запрещён. Разрешите его в настройках Telegram.",find_loc:"Определить место",saved:"Сохранено",deleted:"Удалено",near_food:"Заведения рядом",open:"Открыто",closed:"Закрыто",until:"до",avg:"в среднем",menu:"Меню",call:"Позвонить",write:"Написать",cart:"Корзина",pcs:"шт",total:"Итого",order:"Заказать",pickup:"Заберу сам",delivery:"Доставка",order_title:"Ваш заказ",order_sent:"Заказ отправлен!",order_note:"Это пример. Настоящие заказы заработают после подключения сервера.",sample_place:"Это пример заведения. Звонок и чат заработают позже.",add:"Добавить",ok:"Хорошо"};
-const EN = {tab_market:"Market",tab_food:"Food places",say_hint:"Or say: «cheap walnuts near me»",say_hint_food:"Or say: «where's plov near me»",search_ph:"What are you looking for?",search_food_ph:"Which dish are you looking for?",near_you:"Near you",all_items:"All listings",near:"Near",cheap:"Cheap",newest:"New",rating:"Rating",open_now:"Open now",all:"All",all_cats:"All sections",sell:"Sell",post_title:"New listing",post_sub:"3 simple steps. The app does the rest.",step1:"Take a photo",add_photo:"Add photo",step2:"What are you selling?",name_ph:"e.g. Walnuts 2 kg",category:"Section:",step3:"What's the price?",negotiable:"Negotiable",location:"Location",publish:"Publish",currency:"UZS",free_price:"Free",need_name:"Enter a name",need_price:"Enter a price",done_title:"Your listing is live!",done_text:"Buyers nearby can see it now.",share_hint:"To sell faster, share it in your neighbourhood group.",share_group:"Share to a group",post_again:"New listing",to_home:"Home",write_seller:"Message seller",warn:"Don't pay in advance. See the item first.",my_items:"My listings",active:"Active",sold_tab:"Sold",mark_sold:"Sold",restore:"Restore",del:"Delete",empty_mine:"You have no listings yet",lang_title:"Language",lang_auto:"Language follows your Telegram. You can change it.",loc_q:"Turn on location",loc_text:"We'll show listings and food places near you. Nobody sees your exact address.",loc_yes:"Turn on location",loc_city:"I'll pick my city",later:"Not now",choose_city:"Choose a city",no_loc:"No location",listening:"Listening…",tap_speak:"Tap to speak",understood:"Understood:",found:"found",again:"Speak again",show_all:"See results",voice_na:"Voice search doesn't work on this device yet. Type instead.",sample:"Sample",sample_note:"Sample listings and places are for testing only.",own_item:"This is your listing",sample_item:"Sample listing, no seller",nothing:"Nothing found",seller:"Seller",you:"You",loc_fail:"Couldn't get your location. Listings are shown without distance.",loc_denied:"Location access is off. Allow it in Telegram settings.",find_loc:"Find my location",saved:"Saved",deleted:"Deleted",near_food:"Food places near you",open:"Open",closed:"Closed",until:"until",avg:"avg",menu:"Menu",call:"Call",write:"Message",cart:"Cart",pcs:"pcs",total:"Total",order:"Place order",pickup:"Pick up",delivery:"Delivery",order_title:"Your order",order_sent:"Order sent!",order_note:"This is a sample. Real orders will work once the server is connected.",sample_place:"Sample place. Calling and chat will work later.",add:"Add",ok:"OK"};
+const UZ = {tab_market:"Bozor",tab_food:"Ovqatlanish",say_hint:"Yoki gapiring: «yaqinimda arzon yong'oq»",say_hint_food:"Yoki gapiring: «yaqinimda osh qayerda bor»",search_ph:"Nima qidiryapsiz?",search_food_ph:"Qaysi taomni qidiryapsiz?",near_you:"Yaqiningizda",all_items:"Barcha e'lonlar",near:"Yaqin",cheap:"Arzon",newest:"Yangi",rating:"Reyting",open_now:"Hozir ochiq",all:"Hammasi",all_cats:"Barcha bo'limlar",sell:"Sotaman",buy_btn:"Olaman",sell_title:"E'lon joylash",buy_title:"Nima kerak?",name_sell:"Nima sotyapsiz?",name_buy:"Nima sotib olmoqchisiz?",name_ph_buy:"Masalan: 2 ta qo'y kerak",or_pick:"Yoki bo'limni tanlang:",price_buy:"Qancha pulgacha?",upto:"gacha",any_price:"Narxi kelishiladi",buy_tag:"Olaman",write_buyer:"Xaridorga yozish",buy_done:"So'rovingiz joylandi!",buy_done_text:"Yaqin atrofdagi sotuvchilar uni ko'radi va sizga yozadi.",details:"Tafsilotlar",post_title:"E'lon joylash",post_sub:"3 ta oddiy qadam. Qolganini ilova o'zi bajaradi.",step1:"Suratga oling",add_photo:"Surat qo'shish",step2:"Nima sotyapsiz?",name_ph:"Masalan: Yong'oq 2 kg",category:"Toifa:",step3:"Narxi qancha?",negotiable:"Kelishiladi",location:"Joylashuv",publish:"Joylash",currency:"so'm",free_price:"Tekin",need_name:"Nomini yozing",need_price:"Narxini yozing",done_title:"E'loningiz joylandi!",done_text:"Yaqin atrofdagi xaridorlar uni hozir ko'radi.",share_hint:"Tezroq sotish uchun e'loningizni mahalla yoki tuman guruhiga ulashing.",share_group:"Guruhga ulashish",post_again:"Yana e'lon",to_home:"Bosh sahifa",write_seller:"Sotuvchiga yozish",warn:"Oldindan pul o'tkazmang. Mahsulotni ko'rib, keyin to'lang.",my_items:"Mening e'lonlarim",active:"Faol",sold_tab:"Sotilgan",mark_sold:"Sotildi",restore:"Qaytarish",del:"O'chirish",empty_mine:"Hali e'loningiz yo'q",lang_title:"Til va yozuv",lang_auto:"Til Telegram'ingiz bo'yicha tanlandi. Xohlasangiz, o'zgartiring.",loc_q:"Joylashuvni yoqing",loc_text:"Yaqin atrofdagi e'lonlar va oshxonalarni ko'rsatamiz. Aniq manzilingizni hech kim ko'rmaydi.",loc_yes:"Joylashuvni yoqish",loc_city:"Shaharni o'zim tanlayman",later:"Hozir emas",choose_city:"Shaharni tanlang",no_loc:"Joylashuv tanlanmagan",listening:"Tinglayapman…",tap_speak:"Gapirish uchun bosing",understood:"Tushundim:",found:"ta topildi",again:"Qayta gapirish",show_all:"Natijalarga o'tish",voice_na:"Bu qurilmada ovozli qidiruv hali ishlamaydi. Yozib qidiring.",sample:"Namuna",sample_note:"Namuna e'lonlar va oshxonalar faqat sinov uchun.",own_item:"Bu sizning e'loningiz",sample_item:"Bu namuna e'lon, sotuvchi yo'q",nothing:"Hech narsa topilmadi",seller:"Sotuvchi",you:"Siz",loc_fail:"Joylashuvni aniqlab bo'lmadi. E'lonlar masofasiz ko'rsatiladi.",loc_denied:"Joylashuvga ruxsat berilmagan. Telegram sozlamalarida ruxsat bering.",find_loc:"Joylashuvni aniqlash",saved:"Saqlandi",deleted:"O'chirildi",near_food:"Yaqin atrofdagi oshxonalar",open:"Ochiq",closed:"Yopiq",until:"gacha",avg:"o'rtacha",menu:"Menyu",call:"Qo'ng'iroq",write:"Yozish",cart:"Savat",pcs:"ta",total:"Jami",order:"Buyurtma berish",pickup:"Olib ketaman",delivery:"Yetkazib bering",order_title:"Buyurtmangiz",order_sent:"Buyurtma yuborildi!",order_note:"Bu namuna. Haqiqiy buyurtmalar server ulangach ishlaydi.",sample_place:"Bu namuna oshxona. Qo'ng'iroq va yozish keyin ishlaydi.",add:"Qo'shish",ok:"Yaxshi"};
+const RU = {tab_market:"Базар",tab_food:"Где поесть",say_hint:"Или скажите: «дешёвые орехи рядом»",say_hint_food:"Или скажите: «где рядом плов»",search_ph:"Что вы ищете?",search_food_ph:"Какое блюдо ищете?",near_you:"Рядом с вами",all_items:"Все объявления",near:"Рядом",cheap:"Дешевле",newest:"Новые",rating:"Рейтинг",open_now:"Открыто сейчас",all:"Все",all_cats:"Все разделы",sell:"Продаю",buy_btn:"Куплю",sell_title:"Новое объявление",buy_title:"Что вам нужно?",name_sell:"Что продаёте?",name_buy:"Что хотите купить?",name_ph_buy:"Например: нужны 2 овцы",or_pick:"Или выберите раздел:",price_buy:"До какой суммы?",upto:"до",any_price:"Цена договорная",buy_tag:"Куплю",write_buyer:"Написать покупателю",buy_done:"Запрос опубликован!",buy_done_text:"Продавцы поблизости увидят его и напишут вам.",details:"Характеристики",post_title:"Новое объявление",post_sub:"3 простых шага. Остальное приложение сделает само.",step1:"Сфотографируйте",add_photo:"Добавить фото",step2:"Что продаёте?",name_ph:"Например: Орехи 2 кг",category:"Раздел:",step3:"Сколько стоит?",negotiable:"Договорная",location:"Место",publish:"Опубликовать",currency:"сум",free_price:"Бесплатно",need_name:"Напишите название",need_price:"Укажите цену",done_title:"Объявление опубликовано!",done_text:"Покупатели поблизости уже видят его.",share_hint:"Чтобы продать быстрее, поделитесь объявлением в группе махалли или района.",share_group:"Поделиться в группе",post_again:"Ещё объявление",to_home:"На главную",write_seller:"Написать продавцу",warn:"Не переводите деньги заранее. Сначала посмотрите товар.",my_items:"Мои объявления",active:"Активные",sold_tab:"Проданные",mark_sold:"Продано",restore:"Вернуть",del:"Удалить",empty_mine:"У вас пока нет объявлений",lang_title:"Язык и письмо",lang_auto:"Язык выбран по вашему Telegram. Можно изменить.",loc_q:"Включите геопозицию",loc_text:"Покажем объявления и заведения рядом с вами. Ваш точный адрес никто не увидит.",loc_yes:"Включить геопозицию",loc_city:"Выберу город сам",later:"Не сейчас",choose_city:"Выберите город",no_loc:"Место не выбрано",listening:"Слушаю…",tap_speak:"Нажмите, чтобы говорить",understood:"Понял:",found:"найдено",again:"Сказать снова",show_all:"К результатам",voice_na:"Голосовой поиск на этом устройстве пока не работает. Напишите запрос.",sample:"Пример",sample_note:"Примеры объявлений и заведений — только для теста.",own_item:"Это ваше объявление",sample_item:"Это пример, продавца нет",nothing:"Ничего не найдено",seller:"Продавец",you:"Вы",loc_fail:"Не удалось определить место. Объявления показаны без расстояния.",loc_denied:"Доступ к геопозиции запрещён. Разрешите его в настройках Telegram.",find_loc:"Определить место",saved:"Сохранено",deleted:"Удалено",near_food:"Заведения рядом",open:"Открыто",closed:"Закрыто",until:"до",avg:"в среднем",menu:"Меню",call:"Позвонить",write:"Написать",cart:"Корзина",pcs:"шт",total:"Итого",order:"Заказать",pickup:"Заберу сам",delivery:"Доставка",order_title:"Ваш заказ",order_sent:"Заказ отправлен!",order_note:"Это пример. Настоящие заказы заработают после подключения сервера.",sample_place:"Это пример заведения. Звонок и чат заработают позже.",add:"Добавить",ok:"Хорошо"};
+const EN = {tab_market:"Market",tab_food:"Food places",say_hint:"Or say: «cheap walnuts near me»",say_hint_food:"Or say: «where's plov near me»",search_ph:"What are you looking for?",search_food_ph:"Which dish are you looking for?",near_you:"Near you",all_items:"All listings",near:"Near",cheap:"Cheap",newest:"New",rating:"Rating",open_now:"Open now",all:"All",all_cats:"All sections",sell:"Sell",buy_btn:"Buy",sell_title:"New listing",buy_title:"What do you need?",name_sell:"What are you selling?",name_buy:"What do you want to buy?",name_ph_buy:"e.g. need 2 sheep",or_pick:"Or pick a section:",price_buy:"Up to how much?",upto:"up to",any_price:"Price negotiable",buy_tag:"Buying",write_buyer:"Message buyer",buy_done:"Request posted!",buy_done_text:"Sellers nearby will see it and message you.",details:"Details",post_title:"New listing",post_sub:"3 simple steps. The app does the rest.",step1:"Take a photo",add_photo:"Add photo",step2:"What are you selling?",name_ph:"e.g. Walnuts 2 kg",category:"Section:",step3:"What's the price?",negotiable:"Negotiable",location:"Location",publish:"Publish",currency:"UZS",free_price:"Free",need_name:"Enter a name",need_price:"Enter a price",done_title:"Your listing is live!",done_text:"Buyers nearby can see it now.",share_hint:"To sell faster, share it in your neighbourhood group.",share_group:"Share to a group",post_again:"New listing",to_home:"Home",write_seller:"Message seller",warn:"Don't pay in advance. See the item first.",my_items:"My listings",active:"Active",sold_tab:"Sold",mark_sold:"Sold",restore:"Restore",del:"Delete",empty_mine:"You have no listings yet",lang_title:"Language",lang_auto:"Language follows your Telegram. You can change it.",loc_q:"Turn on location",loc_text:"We'll show listings and food places near you. Nobody sees your exact address.",loc_yes:"Turn on location",loc_city:"I'll pick my city",later:"Not now",choose_city:"Choose a city",no_loc:"No location",listening:"Listening…",tap_speak:"Tap to speak",understood:"Understood:",found:"found",again:"Speak again",show_all:"See results",voice_na:"Voice search doesn't work on this device yet. Type instead.",sample:"Sample",sample_note:"Sample listings and places are for testing only.",own_item:"This is your listing",sample_item:"Sample listing, no seller",nothing:"Nothing found",seller:"Seller",you:"You",loc_fail:"Couldn't get your location. Listings are shown without distance.",loc_denied:"Location access is off. Allow it in Telegram settings.",find_loc:"Find my location",saved:"Saved",deleted:"Deleted",near_food:"Food places near you",open:"Open",closed:"Closed",until:"until",avg:"avg",menu:"Menu",call:"Call",write:"Message",cart:"Cart",pcs:"pcs",total:"Total",order:"Place order",pickup:"Pick up",delivery:"Delivery",order_title:"Your order",order_sent:"Order sent!",order_note:"This is a sample. Real orders will work once the server is connected.",sample_place:"Sample place. Calling and chat will work later.",add:"Add",ok:"OK"};
 
 function cyr(s){
   const m={a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з',c:'с'};
@@ -328,7 +395,8 @@ const SAMPLES = [
  ["Qishki kurtka, 48 o'lcham",'clothes','men',250000,.002,-.007],["Bolalar velosipedi",'kids','bikes',350000,-.008,.007],
  ["Santexnik xizmati",'services','repair',100000,.005,.011],["Eski kitoblar, tekinga",'free','',0,-.004,-.009]
 ];
-function samples(){ const b=base(); return SAMPLES.map((s,i)=>({id:'s'+i,title:s[0],cat:s[1],sub:s[2],price:s[3],lat:b.lat+s[4],lng:b.lng+s[5],photos:[],ts:Date.now()-i*3.6e6,sample:true})); }
+const BUYS = [["2 ta qo'y kerak",'animals','sheep',6000000,.01,-.012],["Arzon divan kerak",'home','furniture',500000,-.007,.006],["Cobalt olaman, 2018 dan yangi",'transport','cars',0,.02,-.018]];
+function samples(){ const b=base(); return SAMPLES.map((s,i)=>{ const a={id:'s'+i,title:s[0],cat:s[1],sub:s[2],price:s[3],lat:b.lat+s[4],lng:b.lng+s[5],photos:[],ts:Date.now()-i*3.6e6,sample:true,type:'sell'}; a.attrs=extractAttrs(a.title); return a; }).concat(BUYS.map((s,i)=>({id:'b'+i,title:s[0],cat:s[1],sub:s[2],price:s[3],lat:b.lat+s[4],lng:b.lng+s[5],photos:[],ts:Date.now()-(i*2+1)*3.6e6,sample:true,type:'buy',attrs:extractAttrs(s[0])}))); }
 const PLACES = [
  {id:'p1',name:"Milliy taomlar oshxonasi",type:'canteen',rating:4.7,open:[9,21],d:[.003,-.002],menu:[["Osh",35000],["Lag'mon",30000],["Sho'rva",28000],["Manti, 5 dona",30000],["Non",5000],["Choy",5000]]},
  {id:'p2',name:"Bahor choyxonasi",type:'chaykhana',rating:4.6,open:[10,23],d:[-.006,.005],menu:[["Osh",38000],["Shashlik, 1 six",15000],["Qozon kabob",55000],["Achchiq-chuchuk salat",12000],["Choy, choynak",8000]]},
@@ -349,6 +417,7 @@ function dist(a){ if(!loc||a.lat==null) return null; const R=6371,toR=x=>x*Math.
 function fmtD(d){ if(d==null) return ''; const ru=(lang==='ru'||lang==='uzc'); if(d<1) return Math.max(100,Math.round(d*10)*100)+(ru?' м':' m'); return (d<10?d.toFixed(1):Math.round(d)).toString().replace('.',',')+(ru?' км':' km'); }
 const fmtN = p => new Intl.NumberFormat('ru-RU').format(p).replace(/ /g,' ');
 function fmtP(p){ return p>0 ? fmtN(p)+' '+T.currency : T.free_price; }
+function priceText(a){ if(a.type==='buy') return a.price>0 ? (lang==='ru'||lang==='en' ? T.upto+' '+fmtN(a.price)+' '+T.currency : fmtN(a.price)+' '+T.currency+' '+T.upto) : T.any_price; return fmtP(a.price); }
 function phStyle(a){ return a.photos&&a.photos[0] ? `background-image:url('${a.photos[0]}')` : `background:${CAT[a.cat].bg}`; }
 const ico = (c,sz) => ph(CAT[c].icon, CAT[c].fg, sz||28);
 const isOpen = p => { const h=new Date().getHours(); return p.open[1]>=24 ? h>=p.open[0] : h>=p.open[0] && h<p.open[1]; };
@@ -372,8 +441,8 @@ const avgPrice = p => Math.round(p.menu.reduce((s,m)=>s+m[1],0)/p.menu.length/10
 
 /* ---------- Ko'rinishlar ---------- */
 function cardHTML(a){
-  const d=dist(a); const sub=a.sub?subName(a.cat,a.sub):catName(a.cat);
-  return `<button class="card" data-id="${esc(a.id)}"><div class="ph" style="${phStyle(a)}">${a.photos&&a.photos[0]?'':ico(a.cat,36)}${a.sample?`<span class="tag">${esc(T.sample)}</span>`:''}</div><div class="cb"><div class="price">${esc(fmtP(a.price))}</div><div class="ttl">${esc(tx(a.title))}</div><div class="meta">${esc([fmtD(d),sub].filter(Boolean).join(' · '))}</div></div></button>`;
+  const d=dist(a); const sub=attrSummary(a) || (a.sub?subName(a.cat,a.sub):catName(a.cat)); const buy=a.type==='buy';
+  return `<button class="card" data-id="${esc(a.id)}"><div class="ph" style="${buy?'background:var(--blue-bg)':phStyle(a)}">${a.photos&&a.photos[0]?'':ico(a.cat,36)}${buy?`<span class="tag" style="background:var(--blue)">${esc(T.buy_tag)}</span>`:a.sample?`<span class="tag">${esc(T.sample)}</span>`:''}</div><div class="cb"><div class="price">${esc(priceText(a))}</div><div class="ttl">${esc(a.sample?tx(a.title):a.title)}</div><div class="meta">${esc([fmtD(d),sub].filter(Boolean).join(' · '))}</div></div></button>`;
 }
 function placeHTML(p){
   const d=dist(p), o=isOpen(p);
@@ -429,14 +498,15 @@ function renderAllCats(){
 function renderMine(){
   $('mineTabs').innerHTML = ['active','sold_tab'].map(k=>{const n=mine.filter(m=>k==='active'?!m.sold:m.sold).length;const on=(state.mineTab===k);return `<button data-mtab="${k}" style="height:44px;border:0;border-radius:11px;background:${on?'var(--card)':'transparent'};font-weight:${on?600:500}">${esc(T[k])} (${n})</button>`}).join('');
   const r = mine.filter(m=>state.mineTab==='active'?!m.sold:m.sold);
-  $('mineList').innerHTML = r.length ? r.map(a=>`<div class="box"><div class="row" style="gap:12px"><div class="ph" style="width:72px;height:72px;border-radius:12px;flex:none;${phStyle(a)}">${a.photos&&a.photos[0]?'':ico(a.cat,28)}</div><div style="flex:1"><div class="price">${esc(fmtP(a.price))}</div><div class="ttl" style="font-size:16px">${esc(a.title)}</div><div class="meta">${esc(catName(a.cat)+(a.sub?' › '+subName(a.cat,a.sub):''))}</div></div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px"><button class="big" style="height:48px;font-size:16px" data-sold="${esc(a.id)}">${esc(a.sold?T.restore:T.mark_sold)}</button><button class="btn2" style="height:48px" data-del="${esc(a.id)}">${esc(T.del)}</button></div></div>`).join('') : `<div class="empty">${esc(T.empty_mine)}</div>`;
+  $('mineList').innerHTML = r.length ? r.map(a=>`<div class="box"><div class="row" style="gap:12px"><div class="ph" style="width:72px;height:72px;border-radius:12px;flex:none;${phStyle(a)}">${a.photos&&a.photos[0]?'':ico(a.cat,28)}</div><div style="flex:1"><div class="price">${esc(priceText(a))}</div><div class="ttl" style="font-size:16px">${a.type==='buy'?`<span class="badge" style="background:var(--blue-bg);color:var(--blue);margin-right:6px">${esc(T.buy_tag)}</span>`:''}${esc(a.title)}</div><div class="meta">${esc(catName(a.cat)+(a.sub?' › '+subName(a.cat,a.sub):''))}</div></div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px"><button class="big" style="height:48px;font-size:16px" data-sold="${esc(a.id)}">${esc(a.sold?T.restore:T.mark_sold)}</button><button class="btn2" style="height:48px" data-del="${esc(a.id)}">${esc(T.del)}</button></div></div>`).join('') : `<div class="empty">${esc(T.empty_mine)}</div>`;
 }
 function findItem(id){ return allItems().concat(mine).find(x=>x.id===id); }
 function renderItem(id){
   const a = findItem(id); if(!a) return; const d=dist(a);
-  $('itemBody').innerHTML = `<div class="ph" style="height:290px;${phStyle(a)}">${a.photos&&a.photos[0]?'':ico(a.cat,80)}${a.sample?`<span class="tag">${esc(T.sample)}</span>`:''}</div>
-  <div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:6px"><div style="font-size:28px;font-weight:700">${esc(fmtP(a.price))}${a.neg?` <span class="muted" style="font-size:15px;font-weight:500">· ${esc(T.negotiable)}</span>`:''}</div><h1 style="font-size:20px;font-weight:600">${esc(a.sample?tx(a.title):a.title)}</h1>
+  $('itemBody').innerHTML = `<div class="ph" style="height:${a.type==='buy'?170:290}px;${a.type==='buy'?'background:var(--blue-bg)':phStyle(a)}">${a.photos&&a.photos[0]?'':ico(a.cat,80)}${a.sample?`<span class="tag">${esc(T.sample)}</span>`:''}</div>
+  <div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:6px"><div style="font-size:28px;font-weight:700">${esc(priceText(a))}${a.neg?` <span class="muted" style="font-size:15px;font-weight:500">· ${esc(T.negotiable)}</span>`:''}</div><h1 style="font-size:20px;font-weight:600">${esc(a.sample?tx(a.title):a.title)}</h1>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><span style="background:var(--acc-bg);color:var(--acc-ink);border-radius:999px;padding:5px 10px;font-size:14px;font-weight:500">${esc(catName(a.cat)+(a.sub?' › '+subName(a.cat,a.sub):''))}</span>${d!=null?`<span style="background:var(--card);border-radius:999px;padding:5px 10px;font-size:14px">${esc(fmtD(d))}</span>`:''}</div></div>
+  ${(()=>{ const ks=fieldsFor(a.cat,a.sub).filter(k=>a.attrs&&a.attrs[k]); return ks.length?`<div class="box" style="margin-top:14px"><div class="lbl" style="font-size:16px;margin-bottom:8px">${esc(T.details)}</div><dl class="attrs" style="margin:0">${ks.map(k=>`<dt>${esc(fLabel(k))}</dt><dd>${esc(attrText(k,a.attrs[k]))}</dd>`).join('')}</dl></div>`:''; })()}
   <div class="box" style="margin-top:14px"><div class="row" style="gap:12px"><div style="width:48px;height:48px;border-radius:24px;background:var(--blue-bg);color:var(--blue);font-weight:700;display:flex;align-items:center;justify-content:center">${esc(a.sample?'B':T.you[0])}</div><div><div style="font-size:17px;font-weight:600">${esc(a.sample?T.sample_item:T.own_item)}</div><div class="meta">${esc(T.seller)}</div></div></div></div>
   <div style="margin:0 16px;display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;padding:10px 12px;font-size:14px">${ph('warn','#B4561E',20)}<span>${esc(T.warn)}</span></div>`;
   $('itemBody').dataset.id = id;
@@ -466,11 +536,11 @@ function fillCatSelect(){
 function renderBar(){
   const v = stack[stack.length-1]; const b=$('barIn');
   $('bar').style.display = ((v==='home'&&state.tab==='food')||(v==='cat'&&state.catMode==='food')) ? 'none' : 'block';
-  if (v==='home'||v==='mine'||v==='allcats'||v==='cat') b.innerHTML = `<button class="big" data-go="post">${ph('plus','#fff',24)}${esc(T.sell)}</button>`;
+  if (v==='home'||v==='mine'||v==='allcats'||v==='cat') b.innerHTML = `<button class="big" data-go="sell">${ph('plus','#fff',24)}${esc(T.sell)}</button><button class="big blue" data-go="buy">${ph('cart','#fff',22)}${esc(T.buy_btn)}</button>`;
   else if (v==='post') b.innerHTML = `<button class="big" id="publish">${esc(T.publish)}</button>`;
-  else if (v==='item') b.innerHTML = `<button class="big" id="contact">${ph('chat','#fff',24)}${esc(T.write_seller)}</button>`;
+  else if (v==='item') { const a=findItem($('itemBody').dataset.id)||{}; b.innerHTML = `<button class="big${a.type==='buy'?' blue':''}" id="contact">${ph('chat','#fff',24)}${esc(a.type==='buy'?T.write_buyer:T.write_seller)}</button>`; }
   else if (v==='place') { const c=cartInfo(); b.innerHTML = c.n ? `<button class="big food" id="openCart">${ph('cart','#fff',22)}${esc(T.cart)} · ${c.n} ${esc(T.pcs)} · ${esc(fmtN(c.sum)+' '+T.currency)}</button>` : `<button class="big sec2" style="color:var(--food);border-color:var(--food)" data-sampleplace="1">${ph('call','var(--food)',22)}${esc(T.call)}</button>`; }
-  else if (v==='done') b.innerHTML = `<button class="big sec2" data-go="post">${esc(T.post_again)}</button><button class="big" data-home="1">${esc(T.to_home)}</button>`;
+  else if (v==='done') b.innerHTML = `<button class="big sec2" data-go="sell">${esc(T.post_again)}</button><button class="big" data-home="1">${esc(T.to_home)}</button>`;
   else if (v==='voice') b.innerHTML = `<button class="big sec2" id="voiceAgain">${esc(T.again)}</button><button class="big" id="voiceGo">${esc(T.show_all)}</button>`;
 }
 function renderAll(){ renderHome(); renderAllCats(); renderMine(); renderPhotos(); const v=stack[stack.length-1]; if(v==='cat') renderCat(); if(v==='item') renderItem($('itemBody').dataset.id); if(v==='place') renderPlace($('placeBody').dataset.id); $('pLoc').textContent = loc?tx(loc.label):T.no_loc; renderBar(); }
@@ -519,17 +589,55 @@ function openCartSheet(){
 }
 
 /* ---------- E'lon joylash ---------- */
-let draft = {photos:[]}; let catTouched=false;
-function resetDraft(){ draft={photos:[]}; catTouched=false; $('pName').value=''; $('pPrice').value=''; $('pNeg').checked=false; $('aiBox').style.display='none'; $('errName').textContent=''; $('errPrice').textContent=''; renderPhotos(); }
+let draft = {photos:[]};
+let post = {mode:'sell', cat:'', sub:'', attrs:{}, locked:false};
+function resetDraft(){ draft={photos:[]}; post.attrs={}; $('pName').value=''; $('pPrice').value=''; $('pNeg').checked=false; $('errName').textContent=''; $('errPrice').textContent=''; renderPhotos(); }
+function openPost(mode){
+  const from=cur(); resetDraft(); post.mode=mode;
+  if (from==='cat' && state.catMode==='market') { post.cat=state.cat; post.sub=state.sub!=='all'?state.sub:(CAT[state.cat].subs[0]||{id:''}).id; post.locked=true; }
+  else { post.cat=''; post.sub=''; post.locked=false; }
+  if (from==='done') stack=['home'];
+  renderPost(); $('pLoc').textContent=loc?tx(loc.label):T.no_loc; show('post',true);
+}
+function renderPost(){
+  const buy=post.mode==='buy';
+  $('postTitle').textContent = buy?T.buy_title:T.sell_title;
+  $('nameLbl').textContent = buy?T.name_buy:T.name_sell;
+  $('pName').placeholder = buy?T.name_ph_buy:T.name_ph;
+  $('priceLbl').textContent = buy?T.price_buy:T.step3;
+  $('negRow').style.display = buy?'none':'flex';
+  const has=!!post.cat;
+  if (has) {
+    $('catPick').innerHTML = `<div class="ai"><span class="row" style="gap:6px;flex:none">${ph('check','var(--acc)',18)}<span>${esc(T.category)}</span></span><select id="pCat" aria-label="category">${CATDEF.map(c=>CAT[c[0]].subs.length ? `<optgroup label="${esc(catName(c[0]))}">${CAT[c[0]].subs.map(sb=>`<option value="${c[0]}/${sb.id}">${esc(catName(c[0])+' › '+nm(sb.n))}</option>`).join('')}</optgroup>` : `<option value="${c[0]}/">${esc(catName(c[0]))}</option>`).join('')}</select></div>`;
+    $('pCat').value = post.cat+'/'+post.sub;
+  } else {
+    $('catPick').innerHTML = `<p class="muted" style="margin:14px 0 0;font-size:15px">${esc(T.or_pick)}</p><div class="minicats">${CATDEF.map(c=>`<button data-pcat="${c[0]}"><span class="cico" style="width:32px;height:32px;border-radius:9px;background:${c[2]};flex:none">${ico(c[0],20)}</span><span>${esc(catName(c[0]))}</span></button>`).join('')}</div>`;
+  }
+  renderAttrs();
+  $('photoBox').style.display = has && !buy ? 'block' : 'none';
+  $('priceBox').style.display = has ? 'block' : 'none';
+}
+function renderAttrs(){
+  const ks=fieldsFor(post.cat,post.sub);
+  if (!post.cat || !ks.length) { $('attrBox').innerHTML=''; return; }
+  $('attrBox').innerHTML = `<div class="box">${ks.map(k=>{ const f=F[k], v=post.attrs[k]||'';
+    if (f.o) return `<div class="fl" style="margin-top:0;margin-bottom:2px">${esc(fLabel(k))}</div><div class="opts" style="margin-bottom:12px">${f.o.map(o=>`<button class="opt${v===o[0]?' on':''}" data-attr="${k}" data-val="${esc(o[0])}">${esc(tx(o[LI()]))}</button>`).join('')}</div>`;
+    return `<div class="fl" style="margin-top:0">${esc(fLabel(k))}</div><div class="field" style="margin:8px 0 12px;padding-right:14px"><input data-attrin="${k}" ${f.t?'':'inputmode="decimal"'} value="${esc(v)}" autocomplete="off" style="font-size:17px">${f.u&&f.u[LI()]?`<span class="muted">${esc(tx(f.u[LI()]))}</span>`:''}</div>`;
+  }).join('')}</div>`;
+}
 function compress(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const s=Math.min(1,720/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.6)); }; img.onerror=rej; img.src=r.result; }; r.onerror=rej; r.readAsDataURL(file); }); }
 function publish(){
-  const title=$('pName').value.trim(); const [cat,sub]=$('pCat').value.split('/'); const price=parseInt($('pPrice').value.replace(/\D/g,''),10)||0;
-  $('errName').textContent = title?'':T.need_name; $('errPrice').textContent = (price>0||cat==='free')?'':T.need_price;
-  if (!title || !(price>0||cat==='free')) { haptic('heavy'); return; }
+  const buy=post.mode==='buy';
+  const title=$('pName').value.trim(); const cat=post.cat, sub=post.sub; const price=parseInt($('pPrice').value.replace(/\D/g,''),10)||0;
+  $('errName').textContent = title?'':T.need_name; $('errPrice').textContent = (buy||price>0||cat==='free')?'':T.need_price;
+  if (!title || !cat || !(buy||price>0||cat==='free')) { haptic('heavy'); if(title&&!cat) toast(T.or_pick); return; }
   askLoc(()=>{
-    const item = {id:'m'+Date.now(), title, price, neg:$('pNeg').checked, cat, sub:sub||'', photos:draft.photos.slice(0,1), lat:loc?loc.lat:null, lng:loc?loc.lng:null, ts:Date.now(), sold:false};
+    const attrs={}; fieldsFor(cat,sub).forEach(k=>{ if(post.attrs[k]) attrs[k]=post.attrs[k]; });
+    const item = {id:(buy?'q':'m')+Date.now(), type:post.mode, title, price, neg:!buy&&$('pNeg').checked, cat, sub:sub||'', attrs, photos:buy?[]:draft.photos.slice(0,1), lat:loc?loc.lat:null, lng:loc?loc.lng:null, ts:Date.now(), sold:false};
     mine.unshift(item); store.set('mine', mine);
-    $('doneCard').innerHTML = `<div class="box" style="margin:0"><div class="row" style="gap:12px"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none;${phStyle(item)}">${item.photos[0]?'':ico(item.cat,26)}</div><div><div class="price">${esc(fmtP(item.price))}</div><div class="ttl">${esc(item.title)}</div><div class="meta">${esc(catName(cat)+(sub?' › '+subName(cat,sub):'')+(loc?' · '+tx(loc.label):''))}</div></div></div></div>`;
+    document.querySelector('#v-done h1').textContent = buy?T.buy_done:T.done_title;
+    document.querySelector('#v-done p').textContent = buy?T.buy_done_text:T.done_text;
+    $('doneCard').innerHTML = `<div class="box" style="margin:0"><div class="row" style="gap:12px"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none;${buy?'background:var(--blue-bg)':phStyle(item)}">${item.photos[0]?'':ico(item.cat,26)}</div><div><div class="price">${esc(priceText(item))}</div><div class="ttl">${esc(item.title)}</div><div class="meta">${esc([attrSummary(item)||(catName(cat)+(sub?' › '+subName(cat,sub):'')), loc?tx(loc.label):''].filter(Boolean).join(' · '))}</div></div></div></div>`;
     $('doneCard').dataset.id = item.id;
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch(e){}
     resetDraft(); stack=['home','done']; show('done'); renderAll();
@@ -589,7 +697,9 @@ document.addEventListener('click', e=>{
   if (ds.inc||ds.dec){ haptic(); const k=ds.inc||ds.dec; cart[k]=Math.max(0,(cart[k]||0)+(ds.inc?1:-1)); renderPlace(cartPlace); renderBar(); if(ds.insheet) openCartSheet(); return; }
   if (ds.mode){ orderMode=ds.mode; openCartSheet(); return; }
   if (ds.sampleplace){ toast(T.sample_place); return; }
-  if (ds.go==='post'){ haptic(); if(stack[stack.length-1]==='done') stack=['home']; renderPhotos(); $('pLoc').textContent=loc?tx(loc.label):T.no_loc; show('post',true); return; }
+  if (ds.go==='sell'||ds.go==='buy'){ haptic(); openPost(ds.go); return; }
+  if (ds.pcat){ haptic(); post.cat=ds.pcat; post.sub=(CAT[ds.pcat].subs[0]||{id:''}).id; post.locked=true; Object.assign(post.attrs, extractAttrs($('pName').value)); renderPost(); return; }
+  if (ds.attr){ haptic(); post.attrs[ds.attr] = post.attrs[ds.attr]===ds.val ? '' : ds.val; renderAttrs(); return; }
   if (ds.home){ home(); return; }
   if (ds.mtab){ state.mineTab=ds.mtab; renderMine(); return; }
   if (ds.sold){ const a=mine.find(m=>m.id===ds.sold); if(a){a.sold=!a.sold; store.set('mine',mine); toast(T.saved); renderAll();} return; }
@@ -617,16 +727,19 @@ document.addEventListener('click', e=>{
 });
 $('sheetBg').addEventListener('click', ()=>{ closeSheet(); if(sheetCb){ locSkipped=true; const cb=sheetCb; sheetCb=null; cb(); } });
 $('q').addEventListener('input', e=>{ state.q=e.target.value; renderHome(); });
-$('pName').addEventListener('input', e=>{ const v=e.target.value.trim(); $('aiBox').style.display=v.length>1?'flex':'none'; if(!catTouched){ const g=guessCat(v); $('pCat').value = g; } $('errName').textContent=''; });
-$('pCat').addEventListener('change', ()=>{ catTouched=true; });
+$('pName').addEventListener('input', e=>{ const v=e.target.value; $('errName').textContent=''; const ex=extractAttrs(v);
+  if (!post.locked) { const g=guessCatOrNull(v); if (g) { const [c,sb]=g.split('/'); const changed=(c!==post.cat||(sb||'')!==post.sub); if(changed){ post.cat=c; post.sub=sb||''; Object.assign(post.attrs, ex); renderPost(); return; } } }
+  let upd=false; for (const k in ex) if (!post.attrs[k]) { post.attrs[k]=ex[k]; upd=true; } if (upd) renderAttrs(); });
+document.addEventListener('change', e=>{ if (e.target.id==='pCat'){ const [c,sb]=e.target.value.split('/'); post.cat=c; post.sub=sb||''; post.locked=true; renderPost(); } });
+document.addEventListener('input', e=>{ const k=e.target.dataset && e.target.dataset.attrin; if (k) post.attrs[k]=e.target.value.trim(); });
 $('pPrice').addEventListener('input', e=>{ const d=e.target.value.replace(/\D/g,''); e.target.value=d?fmtN(+d):''; $('errPrice').textContent=''; });
 $('file').addEventListener('change', async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; try{ draft.photos.push(await compress(f)); renderPhotos(); }catch(err){} });
 
 function applyLang(){
   T = LANGS[lang]; document.documentElement.lang = lang==='uzc'?'uz-Cyrl':lang;
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=T[el.dataset.t]||''});
-  $('pName').placeholder=T.name_ph; $('pPrice').placeholder='0';
-  const keep=$('pCat').value; fillCatSelect(); if(keep) $('pCat').value=keep;
+  $('pPrice').placeholder='0';
+  if (cur()==='post') renderPost();
   renderAll();
 }
 function theme(){ const dark = tg ? tg.colorScheme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; document.body.classList.toggle('dark',dark); const c=dark?'#111613':'#F5F6F4'; try{ tg && tg.setHeaderColor && tg.setHeaderColor(c); tg && tg.setBackgroundColor && tg.setBackgroundColor(c); tg && tg.setBottomBarColor && tg.setBottomBarColor(c); }catch(e){} }
