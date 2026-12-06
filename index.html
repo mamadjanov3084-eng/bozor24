@@ -194,7 +194,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v8</div>
+<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v9</div>
 
 <script>
 {
@@ -211,11 +211,11 @@ function hydrate(){ document.querySelectorAll('i.pi').forEach(i=>{ i.outerHTML =
 
 /* ---------- Toifalar: [id, ikonka, fon, rang, uz, ru, en, kichik bo'limlar] ---------- */
 const CATDEF = [
- ['food','basket','#F6E7D8','#B4561E',"Oziq-ovqat",'Продукты','Food',[['fruitveg',"Meva-sabzavot",'Фрукты и овощи','Fruit & veg'],['dried',"Quruq mevalar",'Сухофрукты, орехи','Dried fruit & nuts'],['dairy',"Sut va tuxum",'Молоко и яйца','Dairy & eggs'],['meat',"Go'sht",'Мясо','Meat'],['honey',"Asal",'Мёд','Honey'],['grain',"Un va don",'Мука и крупы','Flour & grain']]],
  ['animals','cow','#EAF3DE','#3B6D11',"Chorva",'Животные','Animals',[['cattle',"Qoramol",'КРС','Cattle'],['sheep',"Qo'y-echki",'Овцы и козы','Sheep & goats'],['poultry',"Parranda",'Птица','Poultry'],['pets',"Uy hayvonlari",'Питомцы','Pets'],['feed',"Yem-xashak",'Корма','Feed']]],
- ['tech','phoneD','#E1EBF7','#1D5FB0',"Elektronika",'Электроника','Electronics',[['phones',"Telefonlar",'Телефоны','Phones'],['computers',"Kompyuterlar",'Компьютеры','Computers'],['tv',"Televizorlar",'Телевизоры','TVs'],['appliances',"Maishiy texnika",'Бытовая техника','Appliances']]],
+ ['food','basket','#F6E7D8','#B4561E',"Oziq-ovqat",'Продукты','Food',[['fruitveg',"Meva-sabzavot",'Фрукты и овощи','Fruit & veg'],['dried',"Quruq mevalar",'Сухофрукты, орехи','Dried fruit & nuts'],['dairy',"Sut va tuxum",'Молоко и яйца','Dairy & eggs'],['meat',"Go'sht",'Мясо','Meat'],['honey',"Asal",'Мёд','Honey'],['grain',"Un va don",'Мука и крупы','Flour & grain']]],
  ['transport','car','#E1EBF7','#1D5FB0',"Transport",'Транспорт','Transport',[['cars',"Yengil mashinalar",'Легковые','Cars'],['parts',"Ehtiyot qismlar",'Запчасти','Parts'],['tires',"Shinalar",'Шины','Tyres'],['moto',"Mototsikllar",'Мото','Motorbikes'],['trucks',"Yuk mashinalari",'Грузовые','Trucks']]],
  ['realty','house','#F6E7D8','#B4561E',"Uy-joy",'Недвижимость','Property',[['sale',"Sotiladi",'Продажа','For sale'],['rent',"Ijaraga",'Аренда','For rent'],['land',"Yer uchastkasi",'Участки','Land'],['commercial',"Ofis va do'kon",'Коммерческая','Commercial']]],
+ ['tech','phoneD','#E1EBF7','#1D5FB0',"Elektronika",'Электроника','Electronics',[['phones',"Telefonlar",'Телефоны','Phones'],['computers',"Kompyuterlar",'Компьютеры','Computers'],['tv',"Televizorlar",'Телевизоры','TVs'],['appliances',"Maishiy texnika",'Бытовая техника','Appliances']]],
  ['home','couch','#E3F2EA','#157A4A',"Uy va bog'",'Дом и сад','Home & garden',[['furniture',"Mebel",'Мебель','Furniture'],['kitchen',"Idish-tovoq",'Посуда','Kitchenware'],['build',"Qurilish mollari",'Стройматериалы','Building'],['garden',"Bog' asboblari",'Сад','Garden']]],
  ['clothes','tshirt','#EEE6F6','#7A3FB4',"Kiyim",'Одежда','Clothes',[['men',"Erkaklar",'Мужская','Men'],['women',"Ayollar",'Женская','Women'],['kidswear',"Bolalar kiyimi",'Детская','Kids'],['shoes',"Poyabzal",'Обувь','Shoes']]],
  ['kids','baby','#FBE4EC','#C0396B',"Bolalar dunyosi",'Детский мир','Kids',[['strollers',"Aravachalar",'Коляски','Strollers'],['toys',"O'yinchoqlar",'Игрушки','Toys'],['kidsfurn',"Bolalar mebeli",'Детская мебель','Kids furniture'],['bikes',"Velosipedlar",'Велосипеды','Bikes']]],
@@ -287,7 +287,7 @@ function extractAttrs(t){
   if (/iphone|айфон/.test(n)) r.brand_phone='iPhone';
   return r;
 }
-const HOMECATS = ['food','animals','tech','transport','realty','home','clothes'];
+const HOMECATS = ['animals','food','transport','realty','tech','home','clothes'];
 const PTYPES = [['canteen','pot',"Oshxonalar",'Столовые','Canteens'],['restaurant','fork',"Restoranlar",'Рестораны','Restaurants'],['fastfood','burger',"Kafe va fast-fud",'Кафе и фастфуд','Cafés & fast food'],['chaykhana','coffee',"Choyxonalar",'Чайханы','Chaykhanas'],['homemade','bowl',"Uy taomlari",'Домашняя еда','Home cooking'],['sweets','cake',"Shirinliklar",'Сладости','Sweets']];
 const PT = {}; PTYPES.forEach(p=>{PT[p[0]]={icon:p[1],n:{uz:p[2],ru:p[3],en:p[4]}}});
 
