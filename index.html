@@ -199,7 +199,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v15</div>
+<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v16</div>
 
 <script>
 {
@@ -216,13 +216,13 @@ function hydrate(){ document.querySelectorAll('i.pi').forEach(i=>{ i.outerHTML =
 
 /* ---------- Toifalar: [id, ikonka, fon, rang, uz, ru, en, kichik bo'limlar] ---------- */
 const CATDEF = [
- ['food','basket','#F6E7D8','#B4561E',"Oziq-ovqat",'Продукты','Food',[['fruitveg',"Meva-sabzavot",'Фрукты и овощи','Fruit & veg'],['dried',"Quruq mevalar",'Сухофрукты, орехи','Dried fruit & nuts'],['dairy',"Sut va tuxum",'Молоко и яйца','Dairy & eggs'],['meat',"Go'sht",'Мясо','Meat'],['honey',"Asal",'Мёд','Honey'],['grain',"Un va don",'Мука и крупы','Flour & grain']]],
+ ['food','basket','#F6E7D8','#B4561E',"Oziq-ovqat",'Продукты','Food',[['fruitveg',"Meva-sabzavot",'Фрукты и овощи','Fruit & veg'],['dried',"Quruq mevalar",'Сухофрукты, орехи','Dried fruit & nuts'],['dairy',"Sut va tuxum",'Молоко и яйца','Dairy & eggs'],['meat',"Go'sht",'Мясо','Meat'],['honey',"Asal",'Мёд','Honey'],['grain',"Un va guruch",'Мука и крупы','Flour & rice']]],
  ['clothes','tshirt','#EEE6F6','#7A3FB4',"Kiyim",'Одежда','Clothes',[['men',"Erkaklar",'Мужская','Men'],['women',"Ayollar",'Женская','Women'],['kidswear',"Bolalar kiyimi",'Детская','Kids'],['shoes',"Poyabzal",'Обувь','Shoes']]],
  ['tech','phoneD','#E1EBF7','#1D5FB0',"Elektronika",'Электроника','Electronics',[['phones',"Telefonlar",'Телефоны','Phones'],['computers',"Kompyuterlar",'Компьютеры','Computers'],['tv',"Televizorlar",'Телевизоры','TVs'],['appliances',"Maishiy texnika",'Бытовая техника','Appliances']]],
  ['transport','car','#E1EBF7','#1D5FB0',"Transport",'Транспорт','Transport',[['cars',"Yengil mashinalar",'Легковые','Cars'],['parts',"Ehtiyot qismlar",'Запчасти','Parts'],['tires',"Shinalar",'Шины','Tyres'],['moto',"Mototsikllar",'Мото','Motorbikes'],['trucks',"Yuk mashinalari",'Грузовые','Trucks']]],
  ['realty','house','#F6E7D8','#B4561E',"Uy-joy",'Недвижимость','Property',[['sale',"Sotiladi",'Продажа','For sale'],['rent',"Ijaraga",'Аренда','For rent'],['land',"Yer uchastkasi",'Участки','Land'],['commercial',"Ofis va do'kon",'Коммерческая','Commercial']]],
  ['home','couch','#E3F2EA','#157A4A',"Uy va bog'",'Дом и сад','Home & garden',[['furniture',"Mebel",'Мебель','Furniture'],['kitchen',"Idish-tovoq",'Посуда','Kitchenware'],['build',"Qurilish mollari",'Стройматериалы','Building'],['garden',"Bog' asboblari",'Сад','Garden']]],
- ['animals','cow','#EAF3DE','#3B6D11',"Chorva",'Животные','Animals',[['cattle',"Qoramol",'КРС','Cattle'],['sheep',"Qo'y-echki",'Овцы и козы','Sheep & goats'],['poultry',"Parranda",'Птица','Poultry'],['pets',"Uy hayvonlari",'Питомцы','Pets'],['feed',"Yem-xashak",'Корма','Feed']]],
+ ['animals','cow','#EAF3DE','#3B6D11',"Chorva",'Животные','Animals',[['cattle',"Qoramol",'КРС','Cattle'],['sheep',"Qo'y-echki",'Овцы и козы','Sheep & goats'],['poultry',"Parranda",'Птица','Poultry'],['pets',"Uy hayvonlari",'Питомцы','Pets'],['feed',"Yem va don",'Корма и зерно','Feed & grain']]],
  ['kids','baby','#FBE4EC','#C0396B',"Bolalar dunyosi",'Детский мир','Kids',[['strollers',"Aravachalar",'Коляски','Strollers'],['toys',"O'yinchoqlar",'Игрушки','Toys'],['kidsfurn',"Bolalar mebeli",'Детская мебель','Kids furniture'],['bikes',"Velosipedlar",'Велосипеды','Bikes']]],
  ['services','wrench','#EEF0EE','#55605A',"Xizmatlar",'Услуги','Services',[['repair',"Usta",'Мастер','Repair'],['cleaning',"Tozalash",'Уборка','Cleaning'],['tutor',"Repetitor",'Репетитор','Tutoring'],['moving',"Yuk tashish",'Грузоперевозки','Moving']]],
  ['jobs','brief','#E8F1FB','#1D5FB0',"Ish",'Работа','Jobs',[['vacancy',"Vakansiyalar",'Вакансии','Vacancies'],['resume',"Ish qidiraman",'Ищу работу','Looking for work']]],
@@ -340,12 +340,12 @@ const KW = {
  'food/dairy':['sut','tuxum','qatiq','suzma','qaymoq','pishloq','sariyog','молок','яйц','творог','сыр','milk','egg','cheese'],
  'food/meat':["go'sht",'gosht','qiyma','tovuq go','мяс','фарш','meat','beef','mutton'],
  'food/honey':['asal','мёд','мед ','honey'],
- 'food/grain':[' un ','guruch','bug\'doy','arpa','makkajo','мука','рис','пшениц','flour','rice','wheat'],
+ 'food/grain':[' un ','guruch','mosh','no\'xat','yorma','мука','рис','крупа','flour','rice'],
  'animals/cattle':['sigir','buqa','buzoq','qoramol','mol ','корова','бык','телён','теля','cow','bull','calf'],
  'animals/sheep':["qo'y",'qoy ','echki','qo\'zi','qozi','улоқ','овц','баран','коз','sheep','goat','lamb'],
  'animals/poultry':['tovuq','jo\'ja','joja','kurka','o\'rdak','g\'oz','курица','цыпл','индюк','утк','chicken','duck'],
  'animals/pets':['mushuk','it ','kuchuk','to\'tiqush','baliq','кошк','кот','собак','щен','попуга','cat','dog','puppy'],
- 'animals/feed':['yem','xashak','beda','somon','комбикорм','сено','корм','hay','feed'],
+ 'animals/feed':['yem','xashak','beda','somon','makkajo','jo\'xori','arpa','bug\'doy','kepak','don ','комбикорм','сено','корм','кукуруз','ячмен','пшениц','отруб','hay','feed','corn','barley','wheat'],
  'tech/phones':['telefon','iphone','samsung','redmi','xiaomi','honor','pixel','телефон','смартфон','phone'],
  'tech/computers':['noutbuk','kompyuter','planshet','printer','ноутбук','компьют','планшет','laptop','computer','tablet'],
  'tech/tv':['televizor','televizer','телевиз','tv '],
