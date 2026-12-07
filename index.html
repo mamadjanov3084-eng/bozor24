@@ -36,7 +36,8 @@ h2{margin:0;font-size:19px;font-weight:700}
 .cat>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
 .cico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .cat.sel{border-color:var(--acc);background:var(--acc-bg)}
-.subs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+.subs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 2px}
+.subs .chip{max-width:100%;white-space:normal;text-align:left}
 .subs::-webkit-scrollbar{display:none}
 .sec{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -199,7 +200,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v19</div>
+<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v20</div>
 
 <script>
 {
