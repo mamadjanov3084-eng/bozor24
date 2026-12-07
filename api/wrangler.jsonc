@@ -1,0 +1,11 @@
+{
+  // Bozor24 server (Cloudflare Worker + D1)
+  "name": "bozor24-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bozor24", "database_id": "1275a2db-e312-45d9-a0ca-ac6387ea9599" }
+  ]
+  // BOT_TOKEN is added in the Cloudflare dashboard as a secret, never here.
+}
