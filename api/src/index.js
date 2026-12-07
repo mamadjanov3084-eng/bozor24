@@ -83,7 +83,7 @@ async function listItems(url, env) {
   if (cat && CATS.includes(cat)) { where.push('cat = ?'); args.push(cat); }
   const { results } = await env.DB.prepare(
     `SELECT * FROM items WHERE ${where.join(' AND ')} ORDER BY ts DESC LIMIT ${limit}`).bind(...args).all();
-  return json({ ok: true, items: results.map(publicItem) }, 200, { 'Cache-Control': 'public, max-age=15' });
+  return json({ ok: true, items: results.map(publicItem) }, 200, { 'Cache-Control': 'no-store' });
 }
 
 async function createItem(request, env, user) {
