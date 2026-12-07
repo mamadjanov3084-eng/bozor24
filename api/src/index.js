@@ -16,11 +16,16 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS items_user ON items(user_id, ts)`,
   `CREATE INDEX IF NOT EXISTS items_ts ON items(ts)`,
   `CREATE TABLE IF NOT EXISTS photos (item_id TEXT PRIMARY KEY, data TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS relays (chat_id INTEGER NOT NULL, msg_id INTEGER NOT NULL, peer_id INTEGER NOT NULL,
+     peer_name TEXT, item_id TEXT, ts INTEGER NOT NULL, PRIMARY KEY (chat_id, msg_id))`,
+  `CREATE TABLE IF NOT EXISTS contacts (user_id INTEGER NOT NULL, ts INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS contacts_user ON contacts(user_id, ts)`,
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
   await env.DB.batch(SCHEMA.map(q => env.DB.prepare(q)));
+  try { await env.DB.prepare('ALTER TABLE items ADD COLUMN user_username TEXT').run(); } catch {}
   schemaReady = true;
 }
 
@@ -116,9 +121,9 @@ async function createItem(request, env, user) {
   const id = newId(), ts = Date.now();
   const name = str([user.first_name, user.last_name].filter(Boolean).join(' '), 60);
   const stmts = [env.DB.prepare(
-    `INSERT INTO items (id,user_id,user_name,type,title,price,neg,cat,sub,attrs,descr,lat,lng,has_photo,sold,ts)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)`).bind(
-      id, user.id, name, type, title, price, neg, cat, sub, JSON.stringify(attrs), descr,
+    `INSERT INTO items (id,user_id,user_name,user_username,type,title,price,neg,cat,sub,attrs,descr,lat,lng,has_photo,sold,ts)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)`).bind(
+      id, user.id, name, user.username ? str(user.username, 40) : null, type, title, price, neg, cat, sub, JSON.stringify(attrs), descr,
       hasLoc ? lat : null, hasLoc ? lng : null, photo ? 1 : 0, ts)];
   if (photo) stmts.push(env.DB.prepare('INSERT INTO photos (item_id, data) VALUES (?, ?)').bind(id, photo));
   await env.DB.batch(stmts);
@@ -135,13 +140,93 @@ async function getPhoto(id, env) {
   return new Response(bytes, { headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=604800, immutable', ...CORS } });
 }
 
+// ---- Telegram bot: messages between buyer and seller ----
+const APP_LINK = 'https://t.me/TBozor24_bot?startapp';
+const MAX_CONTACTS_PER_DAY = 40;
+async function bot(env, method, payload) {
+  const r = await fetch(`${env.TG_API || 'https://api.telegram.org'}/bot${env.BOT_TOKEN}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  return r.json().catch(() => ({ ok: false }));
+}
+const escHtml = t => String(t ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const fmtPrice = n => n > 0 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm" : '';
+async function webhookSecret(env) { return hex(await hmac('bozor24-webhook', env.BOT_TOKEN)).slice(0, 48); }
+let webhookChecked = false;
+async function ensureWebhook(env, origin) {
+  if (webhookChecked || !env.BOT_TOKEN) return; webhookChecked = true;
+  const url = `${origin}/api/tg-webhook`;
+  const info = await bot(env, 'getWebhookInfo', {});
+  if (info.ok && info.result && info.result.url === url) return;
+  await bot(env, 'setWebhook', { url, secret_token: await webhookSecret(env), allowed_updates: ['message'] });
+}
+// Send a relayed message; remember it so a reply to it goes back to the other person.
+async function relay(env, toId, fromId, fromName, itemId, html) {
+  const r = await bot(env, 'sendMessage', { chat_id: toId, text: html, parse_mode: 'HTML', disable_web_page_preview: true,
+    reply_markup: { force_reply: true, input_field_placeholder: 'Javobingizni yozing…' } });
+  if (!r.ok) return false;
+  await env.DB.prepare('INSERT OR REPLACE INTO relays (chat_id,msg_id,peer_id,peer_name,item_id,ts) VALUES (?,?,?,?,?,?)')
+    .bind(toId, r.result.message_id, fromId, fromName, itemId, Date.now()).run();
+  return true;
+}
+
+async function contact(request, env, user, itemId) {
+  const it = await env.DB.prepare('SELECT * FROM items WHERE id = ?').bind(itemId).first();
+  if (!it) return fail(404, 'not_found');
+  if (it.user_id === user.id) return fail(400, 'own_item');
+  let b = {}; try { b = await request.json(); } catch {}
+  const text = str(b.text, 1000);
+  if (!text) return fail(400, 'need_text');
+  const since = Date.now() - 24 * 3600 * 1000;
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM contacts WHERE user_id = ? AND ts > ?').bind(user.id, since).first('n');
+  if (n >= MAX_CONTACTS_PER_DAY) return fail(429, 'too_many');
+  await env.DB.prepare('INSERT INTO contacts (user_id, ts) VALUES (?, ?)').bind(user.id, Date.now()).run();
+  // Seller has a public @username: open a normal Telegram chat.
+  if (it.user_username) return json({ ok: true, mode: 'direct', url: `https://t.me/${it.user_username}?text=${encodeURIComponent(text)}` });
+  // Otherwise the bot carries the message.
+  const name = str([user.first_name, user.last_name].filter(Boolean).join(' '), 60) || 'Xaridor';
+  const price = fmtPrice(it.price);
+  const html = `🛒 <b>E'loningiz bo'yicha xabar</b>\n<b>${escHtml(it.title)}</b>${price ? ' · ' + price : ''}\n\n` +
+    `<b>${escHtml(name)}</b> yozdi:\n«${escHtml(text)}»\n\n` +
+    `↩️ Javob berish uchun shu xabarga <b>javob (Reply)</b> qiling.\n<a href="${APP_LINK}=${it.id}">E'lonni ochish</a>`;
+  const ok = await relay(env, it.user_id, user.id, name, it.id, html);
+  return ok ? json({ ok: true, mode: 'bot' }) : fail(409, 'seller_unreachable');
+}
+
+async function webhook(request, env) {
+  if (request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== await webhookSecret(env)) return new Response('forbidden', { status: 403 });
+  const u = await request.json().catch(() => ({}));
+  const m = u.message;
+  if (!m || !m.chat || m.chat.type !== 'private') return new Response('ok');
+  const me = m.from || {}, chat = m.chat.id;
+  const openBtn = { inline_keyboard: [[{ text: '🛒 Bozor24 ni ochish', web_app: { url: 'https://mamadjanov3084-eng.github.io/bozor24/' } }]] };
+  if (m.reply_to_message) {
+    const r = await env.DB.prepare('SELECT * FROM relays WHERE chat_id = ? AND msg_id = ?').bind(chat, m.reply_to_message.message_id).first();
+    if (r) {
+      const text = str(m.text || m.caption || '', 1000);
+      if (!text) { await bot(env, 'sendMessage', { chat_id: chat, text: 'Hozircha faqat matnli xabar yuborish mumkin.' }); return new Response('ok'); }
+      const it = r.item_id ? await env.DB.prepare('SELECT title FROM items WHERE id = ?').bind(r.item_id).first() : null;
+      const name = str([me.first_name, me.last_name].filter(Boolean).join(' '), 60) || 'Foydalanuvchi';
+      const html = `💬 <b>${escHtml(name)}</b>${it ? ` · <i>${escHtml(it.title)}</i>` : ''}\n«${escHtml(text)}»\n\n↩️ Javob berish uchun shu xabarga <b>javob (Reply)</b> qiling.`;
+      const ok = await relay(env, r.peer_id, chat, name, r.item_id, html);
+      await bot(env, 'sendMessage', { chat_id: chat, reply_to_message_id: m.message_id,
+        text: ok ? '✅ Yuborildi' : "❌ Yuborib bo'lmadi: u odam botni to'xtatib qo'ygan." });
+      return new Response('ok');
+    }
+  }
+  await bot(env, 'sendMessage', { chat_id: chat, reply_markup: openBtn,
+    text: "Assalomu alaykum! Bozor24 — yaqin atrofdagi oldi-sotdi.\n\nE'lonlarni ko'rish va joylash uchun pastdagi tugmani bosing. Sizga kelgan xabarga javob berish uchun o'sha xabarga «Reply» qiling." });
+  return new Response('ok');
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
     try {
       await ensureSchema(env);
+      if (env.BOT_TOKEN && !webhookChecked) ctx.waitUntil(ensureWebhook(env, url.origin).catch(e => console.error('webhook', e)));
+      if (request.method === 'POST' && path === '/api/tg-webhook') return webhook(request, env);
       if (path === '' || path === '/api' || path === '/api/health')
         return json({ ok: true, service: 'bozor24-api', auth: !!env.BOT_TOKEN });
 
@@ -163,6 +248,7 @@ export default {
         return json({ ok: true, items: results.map(publicItem) });
       }
       if (request.method === 'POST' && path === '/api/items') return createItem(request, env, user);
+      if (request.method === 'POST' && (m = /^\/api\/contact\/([a-z0-9]+)$/.exec(path))) return contact(request, env, user, m[1]);
 
       if ((m = /^\/api\/items\/([a-z0-9]+)$/.exec(path)) && (request.method === 'PATCH' || request.method === 'DELETE')) {
         const owner = await env.DB.prepare('SELECT user_id FROM items WHERE id = ?').bind(m[1]).first('user_id');
