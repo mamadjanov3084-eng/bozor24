@@ -25,7 +25,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px}
 .locbtn{display:flex;align-items:center;gap:6px;border:0;background:none;padding:8px 0;font-size:17px;font-weight:600;min-height:44px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 16px 12px;background:var(--soft);border-radius:16px;padding:5px}
-.seg button{height:50px;white-space:nowrap;border:0;border-radius:12px;background:transparent;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+.seg button{height:50px;white-space:nowrap;overflow:hidden;padding:0 6px;min-width:0;border:0;border-radius:12px;background:transparent;font-size:clamp(14px,4.4vw,17px);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px}
 .search input{flex:1;border:0;outline:0;background:transparent;font-size:17px;height:44px}
@@ -61,7 +61,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 .qb.ghost{background:var(--soft)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(20px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--soft);z-index:5}
 .bar .in{max-width:488px;margin:0 auto;display:flex;gap:10px}
-.big{flex:1;height:58px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px}
+.big{flex:1;min-width:0;height:58px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-size:clamp(17px,5.3vw,19px);font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px}
 .big.sec2{background:var(--card);color:var(--acc);border:1.5px solid var(--acc);font-size:17px}
 .big.blue{background:var(--blue)}
 .big.food{background:var(--food)}
@@ -97,7 +97,9 @@ h2{margin:0;font-size:19px;font-weight:700}
 .opt{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:500}
 .opt.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc-ink);font-weight:700}
 .fl{font-size:15px;font-weight:600;margin-top:14px}
-.minicats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+button svg,.cico svg{flex:none}
+.minicats button>span:last-child{min-width:0;overflow-wrap:break-word}
+.minicats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,118px),1fr));gap:8px;margin-top:12px}
 .minicats button{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;text-align:left;line-height:1.2}
 .attrs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
 .attrs dt{color:var(--muted)}.attrs dd{margin:0;font-weight:600}
@@ -200,7 +202,7 @@ h2{margin:0;font-size:19px;font-weight:700}
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v20</div>
+<div id="ver" style="position:fixed;top:6px;right:8px;font-size:11px;color:var(--muted);z-index:4;pointer-events:none">v21</div>
 
 <script>
 {
